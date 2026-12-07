@@ -1,0 +1,22 @@
+
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Deployment
+.vercel/
+
+# Build files
+*.tsbuildinfo
+
+# Operating system
+.DS_Store
+Thumbs.db
