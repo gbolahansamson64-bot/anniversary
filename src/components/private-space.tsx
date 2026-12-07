@@ -1,11 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "framer-motion";
-import { CalendarHeart, Heart, Images, LockKeyhole, MessageCircleHeart, Settings, Sparkles, Star, Gift, X, ArrowLeft, ArrowRight, Send, ImagePlus, ArrowUpRight, Sun, Moon, Monitor, Clock } from "lucide-react";
-import { useEffect, useState } from "react";
+import { CalendarHeart, Heart, Images, LockKeyhole, MessageCircleHeart, Settings, Sparkles, Star, Gift, X, ArrowLeft, ArrowRight, Send, ImagePlus, ArrowUpRight, Sun, Moon, Monitor, Clock, LogOut, Camera, Play, Trash2 } from "lucide-react";
+import { type ChangeEvent, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import AcrossTime from "./across-time";
 import { useTheme, type ThemePreference } from "./theme-provider";
 import HeartParticles from "./heart-particles";
+import { deleteMemory, loadMemories, saveMemory } from "@/lib/memory-store";
 
 type Relationship = {
   readonly girlfriendName: string; readonly yourName: string; readonly startDate: string; readonly greeting: string; readonly anniversaryMessage: string; readonly profileImage: string;
@@ -13,6 +15,31 @@ type Relationship = {
   readonly milestones: readonly { readonly date: string; readonly title: string; readonly detail: string }[];
   readonly futureDreams: readonly string[];
 };
+
+const PHOTO_KEY = "our-space-profile-photo";
+const PHOTO_SIZE = 320;
+
+/** Center-crops a picked photo to a square and shrinks it so it is small enough to store on the device. */
+function prepareProfilePhoto(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith("image/")) return reject(new Error("not-image"));
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        const canvas = document.createElement("canvas");
+        canvas.width = PHOTO_SIZE; canvas.height = PHOTO_SIZE;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("no-canvas");
+        ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, PHOTO_SIZE, PHOTO_SIZE);
+        resolve(canvas.toDataURL("image/jpeg", 0.86));
+      } catch (error) { reject(error); } finally { URL.revokeObjectURL(url); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("load-failed")); };
+    img.src = url;
+  });
+}
 
 const sections = [
   { id: "memories", title: "Our Memories", description: "The moments we keep", icon: Images },
@@ -132,6 +159,17 @@ export default function PrivateSpace({ relationship }: { relationship: Relations
   const [messages, setMessages] = useState(["I made this little world just for you ❤️", "Every day with you is my favorite."]);
   const [draft, setDraft] = useState("");
   const [now, setNow] = useState<Date | null>(null);
+  const [photo, setPhoto] = useState<string | null>(null);
+  useEffect(() => {
+    try { const saved = window.localStorage.getItem(PHOTO_KEY); if (saved) setPhoto(saved); } catch { /* storage unavailable */ }
+  }, []);
+  function savePhoto(next: string | null) {
+    setPhoto(next);
+    try {
+      if (next) window.localStorage.setItem(PHOTO_KEY, next); else window.localStorage.removeItem(PHOTO_KEY);
+    } catch { /* storage unavailable */ }
+  }
+  const avatarSrc = photo || relationship.profileImage || "";
   useEffect(() => {
     const updateTime = () => setNow(new Date());
     updateTime();
@@ -172,7 +210,7 @@ export default function PrivateSpace({ relationship }: { relationship: Relations
               {active === "journey" && <Journey relationship={relationship} elapsed={elapsed} />}
               {active === "surprises" && <Surprises revealed={revealed} setRevealed={setRevealed} />}
               {active === "chat" && <Chat messages={messages} draft={draft} setDraft={setDraft} sendMessage={sendMessage} />}
-              {active === "more" && <More relationship={relationship} elapsed={elapsed} logout={logout} />}
+              {active === "more" && <More relationship={relationship} elapsed={elapsed} logout={logout} avatarSrc={avatarSrc} hasCustomPhoto={Boolean(photo)} onPhotoChange={savePhoto} />}
             </section>
           ) : (
             <div className="home-page" key="dashboard">
@@ -182,7 +220,7 @@ export default function PrivateSpace({ relationship }: { relationship: Relations
               </header>
               <header className="profile-header">
                 <div className="avatar">
-                  {relationship.profileImage ? <img src={relationship.profileImage} alt="" /> : <span>{relationship.girlfriendName.slice(0, 1)}</span>}
+                  {avatarSrc ? <img src={avatarSrc} alt="" /> : <span>{relationship.girlfriendName.slice(0, 1)}</span>}
                 </div>
                 <div className="profile-copy">
                   <p className="profile-kicker">OUR SPACE <span>·</span> JUST US</p>
@@ -259,9 +297,94 @@ export default function PrivateSpace({ relationship }: { relationship: Relations
   );
 }
 
+type MemoryItem = { id: string; name: string; kind: "image" | "video"; url: string };
+const MIN_MEMORY_SLOTS = 6;
+
 function Memories({ selected, setSelected }: { selected: number | null; setSelected: (value: number | null) => void }) {
-  const placeholders = ["Memory 01", "Memory 02", "Memory 03", "Memory 04", "Memory 05", "Memory 06"];
-  return <><label className="upload-button"><ImagePlus size={18} /> Add photos<input type="file" accept="image/*" multiple hidden /></label><div className="memory-grid">{placeholders.map((label, index) => <motion.button key={label} className="memory-card" onClick={() => setSelected(index)} whileTap={{ scale: 0.96 }}><div className="memory-art"><Heart size={26} fill="currentColor" /></div><span>{label}</span></motion.button>)}</div>{selected !== null && <motion.div className="lightbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={() => setSelected(null)}><button aria-label="Close photo"><X /></button><div className="lightbox-heart"><Heart fill="currentColor" /><p>{placeholders[selected]}</p></div></motion.div>}</>;
+  const [items, setItems] = useState<MemoryItem[]>([]);
+  const [message, setMessage] = useState("");
+  const urlsRef = useRef<string[]>([]);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  function toItem(id: string, name: string, type: string, blob: Blob): MemoryItem {
+    const url = URL.createObjectURL(blob);
+    urlsRef.current.push(url);
+    return { id, name, kind: type.startsWith("video/") ? "video" : "image", url };
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    loadMemories()
+      .then((records) => { if (!cancelled) setItems(records.map((record) => toItem(record.id, record.name, record.type, record.blob))); })
+      .catch(() => { if (!cancelled) setMessage("Your saved memories couldn\u2019t be loaded on this device."); });
+    return () => {
+      cancelled = true;
+      urlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      urlsRef.current = [];
+    };
+  }, []);
+
+  async function handleFiles(event: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    if (!files.length) return;
+    setMessage("");
+    let failed = 0;
+    for (const file of files) {
+      if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) { failed += 1; continue; }
+      const id = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      try {
+        await saveMemory({ id, name: file.name, type: file.type, blob: file, addedAt: Date.now() });
+        const item = toItem(id, file.name, file.type, file);
+        setItems((current) => [...current, item]);
+      } catch { failed += 1; }
+    }
+    if (failed) setMessage(`${failed} ${failed === 1 ? "file" : "files"} couldn\u2019t be added. Please try again.`);
+  }
+
+  async function removeSelected() {
+    if (selected === null || !items[selected]) return;
+    if (!window.confirm("Remove this memory?")) return;
+    const item = items[selected];
+    try {
+      await deleteMemory(item.id);
+      URL.revokeObjectURL(item.url);
+      urlsRef.current = urlsRef.current.filter((url) => url !== item.url);
+      setItems((current) => current.filter((entry) => entry.id !== item.id));
+      setSelected(null);
+    } catch { setMessage("That memory couldn\u2019t be removed. Please try again."); }
+  }
+
+  const slots = Math.max(MIN_MEMORY_SLOTS, items.length + (items.length % 2));
+  const current = selected !== null ? items[selected] : undefined;
+
+  return <>
+    <label className="upload-button"><ImagePlus size={18} /> Add photos &amp; videos<input ref={inputRef} type="file" accept="image/*,video/*" multiple hidden onChange={handleFiles} /></label>
+    {message && <p className="memory-message" role="alert">{message}</p>}
+    {items.length > 0 && <p className="memory-hint">Tap any picture or video to see it clearly 💗</p>}
+    <div className="memory-grid">
+      {Array.from({ length: slots }, (_, index) => {
+        const item = items[index];
+        const label = `Memory ${String(index + 1).padStart(2, "0")}`;
+        return <motion.button key={item?.id ?? `empty-${index}`} type="button" className="memory-card" aria-label={item ? `Open ${label}` : `Add a photo or video to ${label}`} onClick={() => item ? setSelected(index) : inputRef.current?.click()} whileTap={{ scale: 0.96 }}>
+          <div className="memory-art">
+            {item?.kind === "image" && <img src={item.url} alt="" loading="lazy" draggable={false} />}
+            {item?.kind === "video" && <><video src={`${item.url}#t=0.1`} preload="metadata" muted playsInline tabIndex={-1} /><span className="memory-play" aria-hidden="true"><Play size={13} fill="currentColor" /></span></>}
+            {item && <span className="memory-cover" aria-hidden="true"><Heart size={26} fill="currentColor" /></span>}
+            {!item && <Heart size={26} fill="currentColor" />}
+          </div>
+          <span>{label}</span>
+        </motion.button>;
+      })}
+    </div>
+    {current && <motion.div className="lightbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={() => setSelected(null)}>
+      <button aria-label="Close" onClick={() => setSelected(null)}><X /></button>
+      <button className="lightbox-remove" aria-label="Remove this memory" onClick={(event) => { event.stopPropagation(); void removeSelected(); }}><Trash2 size={18} /></button>
+      {current.kind === "image"
+        ? <img className="lightbox-media" src={current.url} alt="" onClick={(event) => event.stopPropagation()} />
+        : <video className="lightbox-media" src={current.url} controls autoPlay playsInline onClick={(event) => event.stopPropagation()} />}
+    </motion.div>}
+  </>;
 }
 
 function Notes({ relationship }: { relationship: Relationship }) {
@@ -280,45 +403,109 @@ function Chat({ messages, draft, setDraft, sendMessage }: { messages: string[]; 
   return <div className="chat-view"><div className="chat-status"><span /> Private with {messages.length ? "us" : "love"}</div><div className="messages">{messages.map((message, index) => <motion.div key={`${message}-${index}`} className={index === 0 ? "bubble theirs" : "bubble mine"} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>{message}</motion.div>)}</div><div className="chat-compose"><input value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") sendMessage(); }} placeholder="Write something sweet..." /><button onClick={sendMessage} aria-label="Send"><Send size={17} /></button></div></div>;
 }
 
-function More({ relationship, elapsed, logout }: { relationship: Relationship; elapsed: ReturnType<typeof duration>; logout: () => void }) {
+function More({ relationship, elapsed, logout, avatarSrc, hasCustomPhoto, onPhotoChange }: { relationship: Relationship; elapsed: ReturnType<typeof duration>; logout: () => Promise<void>; avatarSrc: string; hasCustomPhoto: boolean; onPhotoChange: (photo: string | null) => void }) {
+  const [photoError, setPhotoError] = useState("");
+  async function handlePhotoPick(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setPhotoError("");
+    try { onPhotoChange(await prepareProfilePhoto(file)); }
+    catch { setPhotoError("That photo couldn’t be used. Please try a different one."); }
+  }
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const startLabel = new Intl.DateTimeFormat("en", { month: "long", day: "numeric", year: "numeric" }).format(new Date(`${relationship.startDate}T12:00:00`));
+  const stats = [
+    { value: elapsed.years, label: elapsed.years === 1 ? "Year" : "Years" },
+    { value: elapsed.months, label: elapsed.months === 1 ? "Month" : "Months" },
+    { value: elapsed.days, label: elapsed.days === 1 ? "Day" : "Days" },
+  ];
+
+  useEffect(() => {
+    if (!confirmOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape" && !loggingOut) setConfirmOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [confirmOpen, loggingOut]);
+
+  async function confirmLogout() {
+    setLoggingOut(true);
+    try { await logout(); } catch { setLoggingOut(false); }
+  }
+
   return <div className="more-view">
     <article className="glass">
       <header className="more-header">
         <h2>Settings &amp; Info</h2>
-        <button className="round-button" onClick={logout} aria-label="Close session">
-          <X size={18} />
-        </button>
       </header>
+
+      <div className="section profile-section">
+        <div className="profile-card">
+          <div className="avatar-edit">
+            <div className="avatar large">{avatarSrc ? <img src={avatarSrc} alt="Profile photo" /> : <span>{relationship.girlfriendName.slice(0, 1)}</span>}</div>
+            <label className="avatar-camera" aria-label={avatarSrc ? "Change profile photo" : "Add profile photo"}>
+              <Camera size={13} strokeWidth={2} aria-hidden="true" />
+              <input type="file" accept="image/*" hidden onChange={handlePhotoPick} />
+            </label>
+          </div>
+          <div className="profile-card-copy">
+            <strong>{relationship.girlfriendName}</strong>
+            <span className="profile-card-sub">{relationship.yourName}</span>
+            <span className="profile-chip"><Heart size={10} fill="currentColor" aria-hidden="true" />Together since {startLabel}</span>
+          </div>
+        </div>
+        <div className="photo-actions">
+          <label className="photo-action"><Camera size={13} aria-hidden="true" />{avatarSrc ? "Change photo" : "Add a photo"}<input type="file" accept="image/*" hidden onChange={handlePhotoPick} /></label>
+          {hasCustomPhoto && <button type="button" className="photo-action photo-remove" onClick={() => { setPhotoError(""); onPhotoChange(null); }}>Remove</button>}
+        </div>
+        {photoError && <span className="photo-error" role="alert">{photoError}</span>}
+      </div>
+
+      <div className="section">
+        <h3>Anniversary</h3>
+        <div className="anniv-stats" aria-label={`${elapsed.years} years, ${elapsed.months} months, ${elapsed.days} days together`}>
+          {stats.map((stat) => <div key={stat.label} className="anniv-stat"><strong>{stat.value}</strong><span>{stat.label}</span></div>)}
+        </div>
+        <span className="anniv-note">Counting every day since {startLabel}</span>
+      </div>
+
       <div className="section appearance-section">
         <h3>Appearance</h3>
         <p className="appearance-description">A little light, a little night, or follow your device.</p>
         <ThemeControl />
       </div>
+
       <div className="section">
-        <h3>Profile</h3>
-        <div className="profile-info">
-          <div className="avatar large"><span>{relationship.girlfriendName.slice(0, 1)}</span></div>
-          <div>
-            <strong>{relationship.girlfriendName}</strong>
-            <p>{relationship.yourName}</p>
-          </div>
-        </div>
+        <h3>Future Dreams</h3>
+        <ul className="dream-list">{relationship.futureDreams.map((dream, index) => <li key={index} className="dream-item"><Heart size={12} fill="currentColor" /><span>{dream}</span></li>)}</ul>
       </div>
+
       <div className="section">
         <h3>About This Space</h3>
         <p className="text-sm text-muted">Your private space to celebrate love.</p>
         <p className="text-sm text-muted">Version 0.0.7</p>
       </div>
-      <div className="section">
-        <h3>Anniversary</h3>
-        <p>{relationship.startDate}</p>
-        <p className="text-sm text-muted">{elapsed.years} years, {elapsed.months} months, {elapsed.days} days</p>
-      </div>
-      <div className="section">
-        <h3>Future Dreams</h3>
-        <ul className="dream-list">{relationship.futureDreams.map((dream, index) => <li key={index} className="dream-item"><Heart size={12} fill="currentColor" /><span>{dream}</span></li>)}</ul>
-      </div>
     </article>
+
+    <button className="logout-button" type="button" onClick={() => setConfirmOpen(true)}>
+      <LogOut size={16} strokeWidth={2} aria-hidden="true" /><span>Log out</span>
+    </button>
+
+    {confirmOpen && typeof document !== "undefined" && createPortal(
+      <div className="logout-backdrop" role="presentation" onClick={() => { if (!loggingOut) setConfirmOpen(false); }}>
+        <div className="logout-dialog" role="alertdialog" aria-modal="true" aria-labelledby="logout-title" aria-describedby="logout-desc" onClick={(event) => event.stopPropagation()}>
+          <div className="logout-dialog-icon" aria-hidden="true"><LogOut size={20} /></div>
+          <h3 id="logout-title">Leave our space?</h3>
+          <p id="logout-desc">You’ll need our special code to come back in.</p>
+          <div className="logout-dialog-actions">
+            <button type="button" className="logout-stay" onClick={() => setConfirmOpen(false)} disabled={loggingOut} autoFocus>Stay</button>
+            <button type="button" className="logout-confirm" onClick={confirmLogout} disabled={loggingOut}>{loggingOut ? "Logging out…" : "Log out"}</button>
+          </div>
+        </div>
+      </div>,
+      document.body,
+    )}
   </div>;
 }
 

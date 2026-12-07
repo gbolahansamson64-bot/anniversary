@@ -1121,3 +1121,95 @@ html[data-theme="light"] .gate-shell .gate-phone {
 .dashboard-shell .feature-view,
 .space-shell .feature-view { height: auto; min-height: 100dvh; overflow: visible; }
 .dashboard-shell .feature-header { padding-top: max(10px, env(safe-area-inset-top)); height: auto; min-height: 68px; }
+/* ===== Profile / Settings page: header log out button, profile card, anniversary stats, confirm dialog ===== */
+.more-view .more-header { display: block; padding: 14px 14px 12px; }
+.more-view .more-header h2 { margin: 0; text-align: center; }
+.more-view .logout-button {
+	width: 100%; min-height: 48px; margin: 6px 0 14px; display: flex; align-items: center; justify-content: center; gap: 8px;
+	border: 1px solid var(--theme-border); border-radius: 16px; background: var(--theme-surface-raised);
+	color: var(--theme-accent-deep); font-size: 13px; font-weight: 600; cursor: pointer;
+	transition: background-color .18s ease, border-color .18s ease;
+}
+.more-view .logout-button:hover { border-color: var(--theme-accent-border); background: var(--theme-page-soft); }
+.more-view .logout-button:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 2px; }
+
+.more-view .profile-section { padding: 16px 14px; }
+.more-view .profile-card { display: flex; align-items: center; gap: 14px; }
+.more-view .avatar.large { width: 64px; height: 64px; flex: none; }
+.more-view .avatar.large img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.more-view .avatar.large span { font-size: 22px; }
+.more-view .profile-card-copy { display: grid; gap: 3px; min-width: 0; }
+.more-view .profile-card-copy strong { font-size: 15px; color: var(--theme-text); }
+.more-view .profile-card-sub { font-size: 11px; color: var(--theme-text-secondary); }
+.more-view .profile-chip {
+	justify-self: start; display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; padding: 4px 9px;
+	border-radius: 999px; background: var(--theme-surface-raised); color: var(--theme-accent-deep); font-size: 9.5px; font-weight: 500;
+}
+
+.more-view .anniv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.more-view .anniv-stat { display: grid; gap: 2px; justify-items: center; padding: 11px 6px; border-radius: 13px; background: var(--theme-surface-raised); }
+.more-view .anniv-stat strong { font-size: 22px; line-height: 1.1; color: var(--theme-accent-deep); }
+.more-view .anniv-stat span { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--theme-text-secondary); }
+.more-view .anniv-note { display: block; margin-top: 10px; font-size: 10px; color: var(--theme-text-secondary); text-align: center; }
+
+.logout-backdrop {
+	position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px;
+	background: rgba(20, 8, 14, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+	animation: logout-fade .18s ease-out;
+}
+.logout-dialog {
+	width: min(100%, 320px); padding: 24px 20px 18px; border: 1px solid var(--theme-border); border-radius: 22px;
+	background: var(--theme-surface); color: var(--theme-text); text-align: center;
+	box-shadow: 0 24px 60px rgba(0, 0, 0, .28); animation: logout-rise .22s ease-out;
+}
+.logout-dialog-icon { width: 46px; height: 46px; margin: 0 auto 12px; display: grid; place-items: center; border-radius: 50%; background: var(--theme-surface-raised); color: var(--theme-accent-deep); }
+.logout-dialog h3 { margin: 0 0 6px; font-family: "Segoe Script", cursive; font-size: 17px; color: var(--theme-text); }
+.logout-dialog p { margin: 0 0 18px; font-size: 12px; line-height: 1.5; color: var(--theme-text-secondary); }
+.logout-dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.logout-dialog-actions button { min-height: 42px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.logout-dialog-actions button:disabled { opacity: .65; cursor: default; }
+.logout-dialog-actions button:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 2px; }
+.logout-stay { border: 1px solid var(--theme-border); background: transparent; color: var(--theme-text); }
+.logout-confirm { border: 0; background: var(--theme-accent-action); color: var(--theme-on-accent); }
+.logout-confirm:hover:not(:disabled) { background: var(--theme-accent-action-hover); }
+@keyframes logout-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes logout-rise { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .logout-backdrop, .logout-dialog { animation: none; } }
+
+/* ===== Profile photo picker ===== */
+.more-view .avatar-edit { position: relative; flex: none; }
+.more-view .avatar-camera {
+	position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; display: grid; place-items: center;
+	border: 2px solid var(--theme-surface); border-radius: 50%; background: var(--theme-accent-action); color: var(--theme-on-accent); cursor: pointer;
+}
+.more-view .avatar-camera:focus-within { outline: 2px solid var(--theme-accent); outline-offset: 2px; }
+.more-view .photo-actions { display: flex; gap: 8px; margin-top: 14px; }
+.more-view .photo-action {
+	flex: 1; min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px;
+	border: 1px solid var(--theme-border); border-radius: 12px; background: var(--theme-surface-raised);
+	color: var(--theme-accent-deep); font-size: 11px; font-weight: 600; cursor: pointer;
+}
+.more-view .photo-action:hover { border-color: var(--theme-accent-border); }
+.more-view .photo-remove { flex: none; background: transparent; color: var(--theme-text-secondary); }
+.more-view .photo-error { display: block; margin-top: 8px; font-size: 10px; color: var(--theme-error); }
+
+/* ===== Memories: photos & videos always fill their fixed-size box (cropped to fit, never resizing the grid) ===== */
+.memory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.memory-card { min-width: 0; overflow: hidden; cursor: pointer; }
+.memory-card > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.memory-art { position: relative; width: 100%; overflow: hidden; }
+.memory-art > img, .memory-art > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.memory-play { position: absolute; right: 7px; bottom: 7px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(5, 2, 5, .6); color: #fff; }
+.memory-message { margin: 10px 2px 0; font-size: 11px; color: var(--theme-accent-deep, #ff77b5); }
+.lightbox-media { display: block; max-width: 92vw; max-height: 80vh; width: auto; height: auto; object-fit: contain; border-radius: 18px; }
+.lightbox button.lightbox-remove { right: auto; left: 24px; }
+
+/* Frosted heart cover on filled memory boxes: the photo/video shows faintly beneath it until opened. */
+.memory-cover { position: absolute; inset: 0; display: grid; place-items: center; color: #ff77b5; pointer-events: none; }
+.memory-cover::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(255, 61, 154, .2), rgba(16, 7, 13, .85)); opacity: .45; }
+.memory-cover svg { position: relative; filter: drop-shadow(0 0 10px #ff3d9a); }
+.memory-play { z-index: 1; }
+html[data-theme="light"] .memory-cover { color: var(--theme-accent-soft); }
+html[data-theme="light"] .memory-cover::before { background: radial-gradient(circle at center, var(--theme-surface-raised), var(--theme-surface)); opacity: .5; }
+html[data-theme="light"] .memory-cover svg { filter: none; }
+.memory-hint { margin: 10px 2px 0; text-align: center; font-size: 12px; color: var(--theme-accent-deep, #ff77b5); }
