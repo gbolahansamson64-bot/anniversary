@@ -163,7 +163,6 @@ export default function PrivateSpace({ relationship }: { relationship: Relations
     <main className="space-shell dashboard-shell">
       <div className="ambient ambient-one" /><div className="ambient ambient-two" /><div className="dashboard-noise" />
       <section className="dashboard-phone">
-        {active && <div className="status-bar"><span>9:41</span><span className="signal">▮▮▮ ᯤ ▰</span></div>}
         <AnimatePresence mode="sync">
           {active ? (
             <section className="feature-view" key={active}>
@@ -248,7 +247,6 @@ export default function PrivateSpace({ relationship }: { relationship: Relations
             </div>
           )}
         </AnimatePresence>
-        {active && <div className="home-indicator" />}
       </section>
       <nav className="mobile-tabbar" aria-label="Mobile navigation">
         <button className={`mobile-tab${active === null ? " is-active" : ""}`} aria-current={active === null ? "page" : undefined} onClick={() => setActive(null)}><Heart size={19} fill={active === null ? "currentColor" : "none"} /><span>Home</span></button>

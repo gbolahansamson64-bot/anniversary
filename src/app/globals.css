@@ -1082,3 +1082,42 @@ html[data-theme="light"] .heart-particle { color: #b9577e; filter: drop-shadow(0
 @media (prefers-reduced-motion: reduce) {
 	.heart-particle { animation: none !important; opacity: 0 !important; }
 }
+
+/* ===== Real-app layout: no fake phone frame, no fake status bar ===== */
+.status-bar,
+.home-indicator,
+.dashboard-shell .home-indicator,
+.gate-shell .home-indicator { display: none !important; }
+
+/* ===== Login page: exactly one screen tall, no empty scroll space ===== */
+/* The glowing background shapes were sticking out and making the page scrollable.
+   Locking the outer shell to the screen size and clipping them fixes the extra space. */
+html .space-shell.gate-shell { display: block; height: 100vh; height: 100dvh; min-height: 0; padding: 0; overflow: hidden; }
+html .gate-shell .gate-phone,
+html[data-theme="light"] .gate-shell .gate-phone {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: 430px;
+	height: 100%;
+	min-height: 0;
+	max-height: none;
+	margin: 0 auto;
+	padding: max(12px, env(safe-area-inset-top)) 0 max(12px, env(safe-area-inset-bottom));
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	background: transparent;
+	overflow-x: hidden;
+	overflow-y: auto;
+}
+.gate-shell .gate-phone::before { display: none; }
+/* Content fills the screen; the heart area stretches to take any spare room. */
+.gate-shell .gate-content { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; }
+.gate-shell .gate-content .gate-art { height: auto; flex: 1 1 0; min-height: 110px; max-height: 300px; }
+.gate-shell .unlock-success { height: auto; flex: 1; min-height: 100%; }
+
+/* Inner pages (Memories, Notes, Journey...): the 54px gap was for the fake status bar */
+.dashboard-shell .feature-view,
+.space-shell .feature-view { height: auto; min-height: 100dvh; overflow: visible; }
+.dashboard-shell .feature-header { padding-top: max(10px, env(safe-area-inset-top)); height: auto; min-height: 68px; }

@@ -60,7 +60,6 @@ export default function AccessGate() {
     <main className="space-shell gate-shell">
       <div className="ambient ambient-one" /><div className="ambient ambient-two" />
       <motion.section className="gate-phone" initial={false} animate={{ opacity: 1, scale: 1 }}>
-        <div className="status-bar"><span>9:41</span><span className="signal">▮▮▮ ᯤ ▰</span></div>
         <AnimatePresence mode="wait">
           {success ? (
             <motion.div className="unlock-success" key="success" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
@@ -68,7 +67,7 @@ export default function AccessGate() {
               <p>Welcome to our little world</p>
             </motion.div>
           ) : (
-            <motion.div key="gate" exit={{ opacity: 0, filter: "blur(12px)", scale: 1.05 }}>
+            <motion.div className="gate-content" key="gate" exit={{ opacity: 0, filter: "blur(12px)", scale: 1.05 }}>
               <div className="gate-art" aria-hidden="true">
                 <div className="orbit orbit-a" /><div className="orbit orbit-b" />
                 <motion.div className="crystal-heart heart-login" animate={shouldReduceMotion ? { scale: 1, y: 0 } : { scale: [1, 1.065, 1, 1.045, 1, 1], y: [0, -3, 0, -2, 0, 0] }} transition={shouldReduceMotion ? { duration: 0 } : { duration: 2.8, times: [0, 0.08, 0.2, 0.32, 0.44, 1], repeat: Infinity, ease: "easeInOut" }}><Heart fill="currentColor" strokeWidth={1} /><HeartParticles /></motion.div>
@@ -116,7 +115,6 @@ export default function AccessGate() {
             </motion.div>
           )}
         </AnimatePresence>
-        <div className="home-indicator" />
       </motion.section>
     </main>
   );
