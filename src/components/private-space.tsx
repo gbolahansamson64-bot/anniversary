@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import AcrossTime from "./across-time";
 import { useTheme, type ThemePreference } from "./theme-provider";
 import HeartParticles from "./heart-particles";
+import SurpriseLetter from "./surprise-letter";
 import { deleteMemory, loadMemories, saveMemory } from "@/lib/memory-store";
 
 type Relationship = {
@@ -396,7 +397,8 @@ function Journey({ relationship, elapsed }: { relationship: Relationship; elapse
 }
 
 function Surprises({ revealed, setRevealed }: { revealed: boolean; setRevealed: (value: boolean) => void }) {
-  return <><motion.button className="surprise-card glass" onClick={() => setRevealed(!revealed)} whileTap={{ scale: 0.98 }}><Sparkles size={25} /><h3>{revealed ? "Our fourth year is only the beginning ✨" : "Tap for your anniversary surprise"}</h3><p>{revealed ? "I choose you, today and every day after this. I love you more than my words could ever hold. 💗" : "There is something special hidden here…"}</p></motion.button><div className="secret-row"><div className="secret-card glass"><LockKeyhole /><span>Another secret</span></div><div className="secret-card glass"><Gift /><span>Little reminder</span></div></div></>;
+  const [letterOpen, setLetterOpen] = useState(false);
+  return <><motion.button className="sl-open-button" type="button" onClick={() => setLetterOpen(true)} whileTap={{ scale: 0.98 }}><span className="sl-open-icon"><Heart size={22} fill="currentColor" /></span><span className="sl-open-copy"><strong>Open Your Surprise ❤️</strong><small>A letter, written just for you</small></span></motion.button><motion.button className="surprise-card glass" onClick={() => setRevealed(!revealed)} whileTap={{ scale: 0.98 }}><Sparkles size={25} /><h3>{revealed ? "Our fourth year is only the beginning ✨" : "Tap for your anniversary surprise"}</h3><p>{revealed ? "I choose you, today and every day after this. I love you more than my words could ever hold. 💗" : "There is something special hidden here…"}</p></motion.button><div className="secret-row"><div className="secret-card glass"><LockKeyhole /><span>Another secret</span></div><div className="secret-card glass"><Gift /><span>Little reminder</span></div></div><SurpriseLetter open={letterOpen} onClose={() => setLetterOpen(false)} /></>;
 }
 
 function Chat({ messages, draft, setDraft, sendMessage }: { messages: string[]; draft: string; setDraft: (value: string) => void; sendMessage: () => void }) {

@@ -1,0 +1,118 @@
+/* Surprise page — all selectors are prefixed with `sl-` so nothing else in the site is touched. */
+
+/* ── Entry button (shown inside the Surprises section) ── */
+.sl-open-button { position:relative; width:100%; display:flex; align-items:center; gap:14px; margin:0 0 14px; padding:18px 20px; border:0; border-radius:24px; cursor:pointer; text-align:left; color:#fff; overflow:hidden;
+	background:linear-gradient(135deg,#f390b6 0%,#e0679a 55%,#d3568b 100%); box-shadow:0 14px 34px -10px rgba(214,86,139,.65),inset 0 1px 0 rgba(255,255,255,.45); }
+.sl-open-button:before { content:""; position:absolute; inset:0; background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%); transform:translateX(-120%); animation:sl-shimmer 4.2s ease-in-out infinite; }
+.sl-open-icon { flex:none; width:46px; height:46px; display:grid; place-items:center; border-radius:50%; background:rgba(255,255,255,.22); animation:sl-beat 2.4s ease-in-out infinite; }
+.sl-open-copy { display:grid; gap:2px; position:relative; }
+.sl-open-copy strong { font-size:1.06rem; letter-spacing:.01em; }
+.sl-open-copy small { font-size:.78rem; opacity:.9; }
+
+/* ── Overlay shell ── */
+.sl-overlay { position:fixed; inset:0; z-index:2000; overflow:hidden; color:#5a3347; font-family:var(--font-editorial,ui-serif,Georgia,serif); -webkit-font-smoothing:antialiased; }
+.sl-backdrop { position:absolute; inset:0; background:
+	radial-gradient(circle at 15% 8%,rgba(255,255,255,.95),transparent 38%),
+	radial-gradient(circle at 88% 92%,rgba(255,196,222,.7),transparent 42%),
+	linear-gradient(160deg,#fff8fa 0%,#ffeaf2 55%,#fbd3e3 100%); }
+
+.sl-topbar { position:absolute; z-index:10; top:calc(env(safe-area-inset-top,0px) + 12px); left:14px; right:14px; display:flex; justify-content:space-between; align-items:center; pointer-events:none; }
+.sl-pill { pointer-events:auto; display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 15px; border-radius:999px; border:1px solid #f2c4d6; background:rgba(255,255,255,.78); color:#a95778; font:600 .78rem/1 var(--font-ui,system-ui,sans-serif); cursor:pointer; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); box-shadow:0 6px 18px -8px rgba(169,87,120,.45); transition:transform .2s ease,background .2s ease; }
+.sl-pill:hover { background:#fff; transform:translateY(-1px); }
+.sl-pill:focus-visible,.sl-back:focus-visible,.sl-envelope:focus-visible { outline:2px solid #d3568b; outline-offset:3px; }
+.sl-pill[aria-pressed="true"] { background:#fff; color:#d3568b; }
+.sl-pill-icon { width:40px; padding:0; justify-content:center; }
+
+.sl-progress { position:absolute; z-index:11; top:0; left:0; right:0; height:3px; background:rgba(242,196,214,.35); transition:opacity .6s ease; }
+.sl-progress span { display:block; height:100%; transform-origin:left; background:linear-gradient(90deg,#f6a6c4,#d3568b); }
+
+/* ── Floating hearts ── */
+.sl-floaters { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:1; }
+.sl-floaters span { position:absolute; bottom:-8%; color:#f48fb1; opacity:0; animation:sl-float linear infinite; text-shadow:0 0 12px rgba(244,143,177,.55); }
+
+/* ── Envelope stage ── */
+.sl-stage { position:absolute; inset:0; z-index:5; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:78px 22px 40px; text-align:center; overflow:hidden auto; }
+.sl-kicker { margin:0; font:600 .7rem/1 var(--font-ui,system-ui,sans-serif); letter-spacing:.34em; color:#b86a89; }
+.sl-whisper { margin:0 0 clamp(22px,5vh,48px); max-width:520px; font:400 clamp(1.45rem,5.6vw,2.2rem)/1.4 "Segoe Script","Snell Roundhand","Apple Chancery","Brush Script MT","Lucida Handwriting",cursive; color:#a95778; text-shadow:0 2px 14px rgba(255,255,255,.9); }
+.sl-hint { margin:clamp(20px,4vh,40px) 0 0; font:500 .85rem/1 var(--font-ui,system-ui,sans-serif); letter-spacing:.08em; color:#a95778; animation:sl-pulse 2.2s ease-in-out infinite; transition:opacity .4s ease; }
+.sl-hint.is-hidden { opacity:0; animation:none; }
+
+.sl-env-wrap { position:relative; width:min(340px,82vw); aspect-ratio:10/7; margin-top:clamp(36px,8vh,80px); animation:sl-bob 5s ease-in-out infinite; }
+.sl-env-wrap.is-open { animation:none; }
+.sl-env-glow { position:absolute; inset:-30% -25%; background:radial-gradient(circle,rgba(255,150,190,.5),transparent 62%); filter:blur(24px); animation:sl-pulse 3.4s ease-in-out infinite; pointer-events:none; }
+.sl-envelope { all:unset; position:absolute; inset:0; cursor:pointer; perspective:1100px; -webkit-tap-highlight-color:transparent; }
+.sl-envelope:disabled { cursor:default; }
+.sl-envelope > span { position:absolute; inset:0; display:block; }
+
+.sl-env-back { border-radius:10px; background:linear-gradient(160deg,#f7c3d6,#ee9fbd); box-shadow:0 28px 54px -18px rgba(169,87,120,.55),0 6px 14px rgba(169,87,120,.18); }
+.sl-env-paper { left:7%!important; right:7%!important; top:9%!important; bottom:5%!important; inset:auto; border-radius:6px; padding:16% 12% 0; background:linear-gradient(180deg,#fffefd,#fff6f0); box-shadow:0 2px 10px rgba(169,87,120,.2); z-index:2; transform:translateY(0); transition:transform 1.15s cubic-bezier(.2,.75,.25,1) .75s; }
+.sl-env-paper i { display:block; height:5px; margin-bottom:11px; border-radius:3px; background:#f6d3e0; }
+.sl-env-paper i:nth-child(2) { width:82%; } .sl-env-paper i:nth-child(3) { width:64%; }
+.sl-env-paper b { position:absolute; right:12%; bottom:14%; font-weight:400; color:#ee7fa8; font-size:1.2rem; }
+.sl-env-left,.sl-env-right,.sl-env-bottom { z-index:3; border-radius:10px; }
+.sl-env-left { background:linear-gradient(90deg,#f2aac6,#f7bdd2); clip-path:polygon(0 0,54% 54%,0 100%); }
+.sl-env-right { background:linear-gradient(270deg,#f2aac6,#f7bdd2); clip-path:polygon(100% 0,46% 54%,100% 100%); }
+.sl-env-bottom { background:linear-gradient(180deg,#fbd3e2,#f8c2d7); clip-path:polygon(0 100%,50% 47%,100% 100%); }
+.sl-env-flap { height:58%!important; bottom:auto; z-index:4; border-radius:10px 10px 0 0; background:linear-gradient(180deg,#f0a0bf,#f9c5d9); clip-path:polygon(0 0,100% 0,50% 100%); transform-origin:top center; transition:transform .85s cubic-bezier(.45,.05,.3,1),z-index 0s .38s; }
+.sl-env-seal { inset:auto!important; left:50%; top:58%; width:46px; height:46px; margin:-23px 0 0 -23px; z-index:6; display:grid!important; place-items:center; border-radius:50%; color:#fff; background:radial-gradient(circle at 35% 28%,#ff86b2,#d63b79 70%); box-shadow:0 6px 14px rgba(214,59,121,.5),inset 0 -3px 6px rgba(120,10,60,.3); transition:opacity .3s ease,transform .45s ease; animation:sl-beat 2.2s ease-in-out infinite; }
+.sl-env-wrap.is-open .sl-env-flap { transform:rotateX(180deg); z-index:1; }
+.sl-env-wrap.is-open .sl-env-paper { transform:translateY(-58%); }
+.sl-env-wrap.is-open .sl-env-seal { opacity:0; transform:scale(.4); animation:none; }
+
+.sl-burst { position:absolute; left:50%; top:30%; pointer-events:none; }
+.sl-burst span { position:absolute; opacity:0; color:#ee6f9f; font-size:20px; animation:none; }
+.sl-env-wrap.is-open .sl-burst span { animation:sl-burst 1.9s ease-out forwards; }
+
+/* ── The letter ── */
+.sl-scroll { position:absolute; inset:0; z-index:5; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:calc(env(safe-area-inset-top,0px) + 70px) 14px calc(env(safe-area-inset-bottom,0px) + 44px); scroll-behavior:smooth; }
+.sl-paper { position:relative; width:100%; max-width:680px; margin:14px auto 0; padding:clamp(40px,7vw,76px) clamp(24px,6.5vw,72px) clamp(34px,6vw,56px); border-radius:6px;
+	background:radial-gradient(circle at 10% 0,rgba(255,226,238,.55),transparent 35%),radial-gradient(circle at 95% 100%,rgba(255,226,238,.5),transparent 40%),linear-gradient(180deg,#fffefd,#fff8f3);
+	box-shadow:inset 0 1px 0 #fff,0 34px 70px -24px rgba(169,87,120,.45),0 4px 16px rgba(169,87,120,.14); }
+.sl-paper:before { content:""; position:absolute; inset:12px; border:1px solid rgba(232,165,190,.5); border-radius:3px; pointer-events:none; }
+.sl-tape { position:absolute; top:-15px; left:50%; width:128px; height:30px; transform:translateX(-50%) rotate(-2deg); background:repeating-linear-gradient(45deg,rgba(247,176,203,.78) 0 8px,rgba(255,228,239,.78) 8px 16px); box-shadow:0 2px 6px rgba(169,87,120,.18); }
+.sl-corner { position:absolute; color:#efa3bf; font-size:1.05rem; line-height:1; }
+.sl-corner-a { top:20px; left:22px; } .sl-corner-b { right:22px; bottom:20px; }
+
+.sl-header { text-align:center; margin-bottom:clamp(26px,5vw,40px); }
+.sl-header-heart { color:#e0679a; filter:drop-shadow(0 4px 8px rgba(224,103,154,.4)); animation:sl-beat 2.4s ease-in-out infinite; }
+.sl-script-line { margin:14px 0 18px; font:400 clamp(1.1rem,3.6vw,1.35rem)/1.5 "Segoe Script","Snell Roundhand","Apple Chancery","Brush Script MT","Lucida Handwriting",cursive; color:#b86a89; }
+.sl-title { margin:0; font-weight:600; font-size:clamp(1.45rem,5.2vw,2.15rem); line-height:1.3; letter-spacing:.045em; color:#8e4d6a; text-wrap:balance; }
+.sl-divider { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:24px; color:#e58bb0; }
+.sl-divider span { width:min(90px,22%); height:1px; background:linear-gradient(90deg,transparent,#efa3bf); }
+.sl-divider span:last-child { transform:scaleX(-1); }
+.sl-divider i { font-style:normal; font-size:.9rem; }
+
+.sl-body { position:relative; }
+.sl-p { margin:0 0 1.45em; font-size:clamp(1.06rem,2.9vw,1.2rem); line-height:1.95; color:#5a3347; hyphens:auto; -webkit-hyphens:auto; text-wrap:pretty; }
+.sl-first:first-letter { float:left; margin:.06em .12em 0 0; font:400 3.7em/.82 "Segoe Script","Snell Roundhand","Apple Chancery","Brush Script MT",cursive; color:#d6528a; }
+.sl-emphasis { margin:1.7em 0; text-align:center; font:400 clamp(1.3rem,4.6vw,1.75rem)/1.65 "Segoe Script","Snell Roundhand","Apple Chancery","Brush Script MT","Lucida Handwriting",cursive; color:#a95778; hyphens:none; }
+.sl-signature { margin:2em 0 0; text-align:right; font:400 clamp(1.5rem,5.4vw,2rem)/1.4 "Segoe Script","Snell Roundhand","Apple Chancery","Brush Script MT","Lucida Handwriting",cursive; color:#c2447f; }
+
+.sl-closing { display:grid; justify-items:center; gap:10px; margin:2.6em 0 0; padding:28px 22px; text-align:center; border-radius:22px; border:1px solid #f2c4d6; color:#d3568b; background:linear-gradient(135deg,#fff0f6,#ffe1ed); box-shadow:inset 0 1px 0 #fff,0 14px 30px -18px rgba(214,86,139,.6); }
+.sl-closing p { margin:0; font:400 clamp(1.15rem,4vw,1.4rem)/1.7 "Segoe Script","Snell Roundhand","Apple Chancery","Brush Script MT","Lucida Handwriting",cursive; color:#8e4d6a; text-wrap:balance; }
+.sl-closing svg { animation:sl-beat 2.4s ease-in-out infinite; }
+.sl-back { display:block; margin:30px auto 0; padding:13px 26px; border-radius:999px; border:1px solid #f2c4d6; background:#fff; color:#a95778; font:600 .82rem/1 var(--font-ui,system-ui,sans-serif); letter-spacing:.06em; cursor:pointer; transition:transform .2s ease,box-shadow .2s ease; }
+.sl-back:hover { transform:translateY(-2px); box-shadow:0 10px 20px -12px rgba(169,87,120,.7); }
+
+/* ── Desktop refinements ── */
+@media (min-width:768px) {
+	.sl-topbar { left:28px; right:28px; top:calc(env(safe-area-inset-top,0px) + 22px); }
+	.sl-scroll { padding-top:calc(env(safe-area-inset-top,0px) + 92px); padding-bottom:80px; }
+	.sl-env-wrap { width:400px; }
+}
+@media (max-height:640px) { .sl-env-wrap { margin-top:18px; } .sl-whisper { margin-bottom:8px; } }
+
+/* ── Animations ── */
+@keyframes sl-float { 0% { transform:translate3d(0,0,0) rotate(-8deg); opacity:0; } 10% { opacity:.55; } 50% { transform:translate3d(var(--drift),-55vh,0) rotate(8deg); } 90% { opacity:.4; } 100% { transform:translate3d(calc(var(--drift) * -.6),-112vh,0) rotate(-6deg); opacity:0; } }
+@keyframes sl-bob { 0%,100% { transform:translateY(0) rotate(-.6deg); } 50% { transform:translateY(-9px) rotate(.6deg); } }
+@keyframes sl-pulse { 0%,100% { opacity:.55; } 50% { opacity:1; } }
+@keyframes sl-beat { 0%,100% { transform:scale(1); } 14% { transform:scale(1.12); } 28% { transform:scale(1); } 42% { transform:scale(1.07); } 56% { transform:scale(1); } }
+@keyframes sl-shimmer { 0%,55% { transform:translateX(-120%); } 100% { transform:translateX(120%); } }
+@keyframes sl-burst { 0% { opacity:0; transform:translate(0,20px) scale(.4); } 25% { opacity:1; } 100% { opacity:0; transform:translate(var(--bx),-190px) scale(1.25); } }
+
+@media (prefers-reduced-motion:reduce) {
+	.sl-floaters,.sl-burst,.sl-open-button:before { display:none; }
+	.sl-env-wrap,.sl-env-glow,.sl-hint,.sl-open-icon,.sl-env-seal,.sl-header-heart,.sl-closing svg { animation:none!important; }
+	.sl-env-flap,.sl-env-paper { transition-duration:.01s!important; transition-delay:0s!important; }
+	.sl-scroll { scroll-behavior:auto; }
+}
