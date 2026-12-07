@@ -34,12 +34,12 @@ const CLOSING = "No matter how many miles separate us, you will always have a ho
 
 /* ───────────────────── Music (no autoplay) ─────────────────────
  * Plays your song file when she taps the music button. Put the file at
- * public/audio/love-story-instrumental.mp3
+ * public/audio/Christina perri -A Thousand years.mp3
  * If the file is missing or can't play, it falls back to a soft synthesised
  * lullaby (Web Audio API) so there is always something gentle playing.
  */
 
-const MUSIC_SRC = "/audio/love-story-instrumental.mp3";
+const MUSIC_SRC = "/audio/a-thousand-years.mp3";
 const MUSIC_VOLUME = 0.55;
 
 type Chord = { pad: number; notes: readonly number[] };
