@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSessionToken, sessionCookieName, sessionMaxAge } from "@/lib/session";
 
 export const runtime = "nodejs";
-const WINDOW_MS = 15 * 60 * 1000;
+const WINDOW_MS = 60 * 1000;
 const MAX_ATTEMPTS = 5;
 const attempts = new Map<string, { count: number; resetAt: number }>();
 
@@ -13,7 +13,7 @@ async function hitLimit(key: string) {
     const response = await fetch(`${url.replace(/\/$/, "")}/pipeline`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify([["INCR", key], ["EXPIRE", key, String(Math.ceil(WINDOW_MS / 1000) + 60)]]),
+      body: JSON.stringify([["INCR", key], ["EXPIRE", key, String(Math.ceil(WINDOW_MS / 1000))]]),
       cache: "no-store",
     });
     if (!response.ok) throw new Error("Rate-limit store unavailable");
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
   const clientIp = forwarded || request.headers.get("x-real-ip") || "unknown";
   try {
     if (await hitLimit(`our-space:unlock:${clientIp}`)) {
-      return NextResponse.json({ message: "A little pause, please. Try again in 15 minutes 💗" }, { status: 429 });
+      return NextResponse.json({ message: "A little pause, please. Try again in 1 minute 💗" }, { status: 429 });
     }
   } catch {
     return NextResponse.json({ message: "Please try again in a moment." }, { status: 503 });
