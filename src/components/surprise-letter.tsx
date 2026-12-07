@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Heart, Music, VolumeX, X } from "lucide-react";
+import { Headphones, Heart, Music, VolumeX, X } from "lucide-react";
 import { type CSSProperties, type UIEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./surprise-letter.css";
@@ -32,10 +32,15 @@ const LETTER: readonly LetterBlock[] = [
 const SIGNATURE = "Your Gbolahan. ❤️";
 const CLOSING = "No matter how many miles separate us, you will always have a home in my heart. ❤️";
 
-/* ───────────────────── Gentle music (no autoplay) ─────────────────────
- * A soft, looping lullaby synthesised with the Web Audio API, so no audio file
- * is needed. It only starts when she taps the music button.
- * To use your own song instead, see the note in the reply. */
+/* ───────────────────── Music (no autoplay) ─────────────────────
+ * Plays your song file when she taps the music button. Put the file at
+ * public/audio/love-story-instrumental.mp3
+ * If the file is missing or can't play, it falls back to a soft synthesised
+ * lullaby (Web Audio API) so there is always something gentle playing.
+ */
+
+const MUSIC_SRC = "/audio/love-story-instrumental.mp3";
+const MUSIC_VOLUME = 0.55;
 
 type Chord = { pad: number; notes: readonly number[] };
 const CHORDS: readonly Chord[] = [
@@ -52,8 +57,29 @@ function useMusic() {
   const ctxRef = useRef<AudioContext | null>(null);
   const masterRef = useRef<GainNode | null>(null);
   const timerRef = useRef<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const fadesRef = useRef<Map<HTMLAudioElement, number>>(new Map());
 
-  const stop = useCallback(() => {
+  /** Fades one audio element's volume; a new fade on the same element replaces the old one. */
+  const fadeTo = useCallback((audio: HTMLAudioElement, to: number, ms: number, done?: () => void) => {
+    const existing = fadesRef.current.get(audio);
+    if (existing !== undefined) window.clearInterval(existing);
+    const from = audio.volume;
+    const steps = 20;
+    let i = 0;
+    const id = window.setInterval(() => {
+      i += 1;
+      audio.volume = Math.min(1, Math.max(0, from + ((to - from) * i) / steps));
+      if (i >= steps) {
+        window.clearInterval(id);
+        fadesRef.current.delete(audio);
+        done?.();
+      }
+    }, ms / steps);
+    fadesRef.current.set(audio, id);
+  }, []);
+
+  const stopSynth = useCallback(() => {
     if (timerRef.current !== null) { window.clearInterval(timerRef.current); timerRef.current = null; }
     const ctx = ctxRef.current;
     const master = masterRef.current;
@@ -67,10 +93,9 @@ function useMusic() {
     }
     ctxRef.current = null;
     masterRef.current = null;
-    setPlaying(false);
   }, []);
 
-  const start = useCallback(() => {
+  const startSynth = useCallback(() => {
     if (ctxRef.current) return;
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return;
@@ -147,7 +172,40 @@ function useMusic() {
     }
   }, []);
 
-  const toggle = useCallback(() => { if (ctxRef.current) stop(); else start(); }, [start, stop]);
+  const stop = useCallback(() => {
+    stopSynth();
+    const audio = audioRef.current;
+    if (audio) {
+      audioRef.current = null;
+      fadeTo(audio, 0, 600, () => audio.pause());
+    }
+    setPlaying(false);
+  }, [stopSynth, fadeTo]);
+
+  const start = useCallback(() => {
+    if (audioRef.current || ctxRef.current) return;
+    const audio = new Audio(MUSIC_SRC);
+    audio.loop = true;
+    audio.volume = 0;
+    audioRef.current = audio;
+    audio.play()
+      .then(() => {
+        // Stopped before the song finished loading: shut it down quietly.
+        if (audioRef.current !== audio) { audio.pause(); return; }
+        fadeTo(audio, MUSIC_VOLUME, 2200);
+        setPlaying(true);
+      })
+      .catch(() => {
+        // Stopped on purpose, or the song file couldn't play: only fall back in the latter case.
+        if (audioRef.current !== audio) return;
+        audioRef.current = null;
+        startSynth();
+      });
+  }, [fadeTo, startSynth]);
+
+  const toggle = useCallback(() => {
+    if (audioRef.current || ctxRef.current) stop(); else start();
+  }, [start, stop]);
 
   useEffect(() => stop, [stop]);
 
@@ -240,7 +298,7 @@ export default function SurpriseLetter({ open, onClose }: { open: boolean; onClo
       </div>
 
       <div className="sl-topbar">
-        <button type="button" className="sl-pill" onClick={toggle} aria-pressed={playing} aria-label={playing ? "Turn the music off" : "Play soft music"}>
+        <button type="button" className={`sl-pill${playing ? "" : " sl-pill-nudge"}`} onClick={toggle} aria-pressed={playing} aria-label={playing ? "Turn the music off" : "Play soft music"}>
           {playing ? <Music size={16} /> : <VolumeX size={16} />}
           <span>{playing ? "Music on" : "Music off"}</span>
         </button>
@@ -261,6 +319,23 @@ export default function SurpriseLetter({ open, onClose }: { open: boolean; onClo
           >
             <p className="sl-kicker">A LETTER FOR YOU</p>
             <h2 className="sl-whisper">{WHISPER}</h2>
+
+            <motion.button
+              type="button"
+              className={`sl-music-nudge${playing ? " is-on" : ""}`}
+              onClick={toggle}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5, duration: 0.6 }}
+              aria-pressed={playing}
+            >
+              {playing ? <Music size={17} /> : <Headphones size={17} />}
+              <span>
+                {playing
+                  ? "Lovely… now tap the envelope 💌"
+                  : "For the best experience, tap here to turn on the music 🎧"}
+              </span>
+            </motion.button>
 
             <div className={`sl-env-wrap${stage === "opening" ? " is-open" : ""}`}>
               <span className="sl-env-glow" aria-hidden="true" />
