@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, Delete, Heart, LockKeyhole } from "lucide-react";
 import { type KeyboardEvent, useState } from "react";
 import HeartParticles from "./heart-particles";
+import FloatingHearts from "./floating-hearts";
 
 export default function AccessGate() {
   const shouldReduceMotion = useReducedMotion();
@@ -60,6 +61,7 @@ export default function AccessGate() {
     <main className="space-shell gate-shell">
       <div className="ambient ambient-one" /><div className="ambient ambient-two" />
       <motion.section className="gate-phone" initial={false} animate={{ opacity: 1, scale: 1 }}>
+        <FloatingHearts variant="phone" />
         <AnimatePresence mode="wait">
           {success ? (
             <motion.div className="unlock-success" key="success" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>

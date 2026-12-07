@@ -7,13 +7,16 @@ import { createPortal } from "react-dom";
 import AcrossTime from "./across-time";
 import { useTheme, type ThemePreference } from "./theme-provider";
 import HeartParticles from "./heart-particles";
+import FloatingHearts from "./floating-hearts";
 import SurpriseLetter from "./surprise-letter";
+import LoveNotes, { type LoveNote } from "./love-notes";
+import OurJourney, { type JourneyChapter } from "./our-journey";
 import { deleteMemory, loadMemories, saveMemory } from "@/lib/memory-store";
 
 type Relationship = {
   readonly girlfriendName: string; readonly yourName: string; readonly startDate: string; readonly greeting: string; readonly anniversaryMessage: string; readonly profileImage: string;
-  readonly notes: readonly { readonly title: string; readonly date: string; readonly body: string }[];
-  readonly milestones: readonly { readonly date: string; readonly title: string; readonly detail: string }[];
+  readonly notes: readonly LoveNote[];
+  readonly journey: readonly JourneyChapter[];
   readonly futureDreams: readonly string[];
 };
 
@@ -201,6 +204,7 @@ export default function PrivateSpace({ relationship }: { relationship: Relations
     <MotionConfig reducedMotion="user">
     <main className="space-shell dashboard-shell">
       <div className="ambient ambient-one" /><div className="ambient ambient-two" /><div className="dashboard-noise" />
+      <FloatingHearts variant="page" />
       <section className="dashboard-phone">
         <AnimatePresence mode="sync">
           {active ? (
@@ -208,7 +212,7 @@ export default function PrivateSpace({ relationship }: { relationship: Relations
               <header className="feature-header"><button className="round-button" onClick={() => setActive(null)} aria-label="Back"><ArrowLeft size={19} /></button><h2>{sections.find((item) => item.id === active)?.title}</h2><button className="round-button" onClick={() => setActive(null)} aria-label="Close"><X size={18} /></button></header>
               {active === "memories" && <Memories selected={selectedPhoto} setSelected={setSelectedPhoto} />}
               {active === "notes" && <Notes relationship={relationship} />}
-              {active === "journey" && <Journey relationship={relationship} elapsed={elapsed} />}
+              {active === "journey" && <Journey relationship={relationship} elapsed={elapsed} now={now} anniversary={nextAnniversaryDate} startLabel={startDateLabel} />}
               {active === "surprises" && <Surprises revealed={revealed} setRevealed={setRevealed} />}
               {active === "chat" && <Chat messages={messages} draft={draft} setDraft={setDraft} sendMessage={sendMessage} />}
               {active === "more" && <More relationship={relationship} elapsed={elapsed} logout={logout} avatarSrc={avatarSrc} hasCustomPhoto={Boolean(photo)} onPhotoChange={savePhoto} />}
@@ -389,11 +393,11 @@ function Memories({ selected, setSelected }: { selected: number | null; setSelec
 }
 
 function Notes({ relationship }: { relationship: Relationship }) {
-  return <div className="notes-list">{relationship.notes.map((note, index) => <motion.article className="letter-card glass" key={note.title} initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.08 }}><div className="letter-top"><Heart size={17} fill="currentColor" /><time>{note.date}</time></div><h3>{note.title}</h3><p>{note.body}</p></motion.article>)}</div>;
+  return <LoveNotes notes={relationship.notes} from={relationship.yourName} />;
 }
 
-function Journey({ relationship, elapsed }: { relationship: Relationship; elapsed: ReturnType<typeof duration> }) {
-  return <><div className="counter-card glass"><div><strong>{elapsed.years}</strong><span>Years</span></div><div><strong>{elapsed.months}</strong><span>Months</span></div><div><strong>{elapsed.days}</strong><span>Days</span></div><div><strong>{elapsed.total}</strong><span>Total days</span></div></div><div className="timeline">{relationship.milestones.map((item, index) => <motion.article key={item.title} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.08 }}><span className="timeline-dot"><Heart size={11} fill="currentColor" /></span><time>{item.date}</time><h3>{item.title}</h3><p>{item.detail}</p></motion.article>)}</div></>;
+function Journey({ relationship, elapsed, now, anniversary, startLabel }: { relationship: Relationship; elapsed: ReturnType<typeof duration>; now: Date | null; anniversary: { dateTime: string; label: string } | null; startLabel: string }) {
+  return <OurJourney chapters={relationship.journey} dreams={relationship.futureDreams} elapsed={elapsed} ready={now !== null} now={now} anniversary={anniversary} startLabel={startLabel} />;
 }
 
 function Surprises({ revealed, setRevealed }: { revealed: boolean; setRevealed: (value: boolean) => void }) {
