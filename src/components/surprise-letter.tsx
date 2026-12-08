@@ -41,7 +41,7 @@ const CLOSING = "No matter how many miles separate us, you will always have a ho
  */
 
 const MUSIC_SRC = "/audio/a-thousand-years.mp3";
-const MUSIC_VOLUME = 0.2; // 0 = silent, 1 = full. Soft background level.
+const MUSIC_VOLUME = 0.45; // 0 = silent, 1 = full. Soft background level.
 
 type Chord = { pad: number; notes: readonly number[] };
 const CHORDS: readonly Chord[] = [
