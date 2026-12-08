@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Headphones, Heart, Music, VolumeX, X } from "lucide-react";
 import { type CSSProperties, type UIEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useBackgroundMusic } from "./background-music";
 import "./surprise-letter.css";
 
 /* ───────────────────────── The letter ───────────────────────── */
@@ -40,7 +41,7 @@ const CLOSING = "No matter how many miles separate us, you will always have a ho
  */
 
 const MUSIC_SRC = "/audio/a-thousand-years.mp3";
-const MUSIC_VOLUME = 0.55;
+const MUSIC_VOLUME = 0.2; // 0 = silent, 1 = full. Soft background level.
 
 type Chord = { pad: number; notes: readonly number[] };
 const CHORDS: readonly Chord[] = [
@@ -59,17 +60,38 @@ function useMusic() {
   const timerRef = useRef<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fadesRef = useRef<Map<HTMLAudioElement, number>>(new Map());
+  const gainsRef = useRef<Map<HTMLAudioElement, { ctx: AudioContext; gain: GainNode }>>(new Map());
+
+  /** iPhones ignore audio.volume, so the song is routed through a Web Audio gain node to keep it soft there too. */
+  const routeThroughGain = useCallback((audio: HTMLAudioElement) => {
+    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return;
+    try {
+      const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+      if (session) session.type = "playback";
+      const ctx = new Ctor();
+      void ctx.resume();
+      const source = ctx.createMediaElementSource(audio);
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      source.connect(gain);
+      gain.connect(ctx.destination);
+      gainsRef.current.set(audio, { ctx, gain });
+    } catch { /* fall back to audio.volume */ }
+  }, []);
 
   /** Fades one audio element's volume; a new fade on the same element replaces the old one. */
   const fadeTo = useCallback((audio: HTMLAudioElement, to: number, ms: number, done?: () => void) => {
     const existing = fadesRef.current.get(audio);
     if (existing !== undefined) window.clearInterval(existing);
-    const from = audio.volume;
+    const route = gainsRef.current.get(audio);
+    const from = route ? route.gain.gain.value : audio.volume;
+    const setLevel = (value: number) => { if (route) route.gain.gain.value = value; else audio.volume = value; };
     const steps = 20;
     let i = 0;
     const id = window.setInterval(() => {
       i += 1;
-      audio.volume = Math.min(1, Math.max(0, from + ((to - from) * i) / steps));
+      setLevel(Math.min(1, Math.max(0, from + ((to - from) * i) / steps)));
       if (i >= steps) {
         window.clearInterval(id);
         fadesRef.current.delete(audio);
@@ -177,7 +199,11 @@ function useMusic() {
     const audio = audioRef.current;
     if (audio) {
       audioRef.current = null;
-      fadeTo(audio, 0, 600, () => audio.pause());
+      fadeTo(audio, 0, 600, () => {
+        audio.pause();
+        const route = gainsRef.current.get(audio);
+        if (route) { void route.ctx.close().catch(() => undefined); gainsRef.current.delete(audio); }
+      });
     }
     setPlaying(false);
   }, [stopSynth, fadeTo]);
@@ -186,7 +212,8 @@ function useMusic() {
     if (audioRef.current || ctxRef.current) return;
     const audio = new Audio(MUSIC_SRC);
     audio.loop = true;
-    audio.volume = 0;
+    routeThroughGain(audio);
+    if (!gainsRef.current.has(audio)) audio.volume = 0;
     audioRef.current = audio;
     audio.play()
       .then(() => {
@@ -201,7 +228,7 @@ function useMusic() {
         audioRef.current = null;
         startSynth();
       });
-  }, [fadeTo, startSynth]);
+  }, [fadeTo, routeThroughGain, startSynth]);
 
   const toggle = useCallback(() => {
     if (audioRef.current || ctxRef.current) stop(); else start();
@@ -249,6 +276,14 @@ export default function SurpriseLetter({ open, onClose }: { open: boolean; onClo
   const scrollRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<number | null>(null);
   const { playing, toggle, stop } = useMusic();
+  const { suspend: pauseBackgroundMusic, resume: resumeBackgroundMusic } = useBackgroundMusic();
+
+  // The letter has its own song, so the app music steps aside while it is open.
+  useEffect(() => {
+    if (!open) return;
+    pauseBackgroundMusic();
+    return () => resumeBackgroundMusic();
+  }, [open, pauseBackgroundMusic, resumeBackgroundMusic]);
 
   // Reset every time the surprise is opened, and lock the page behind it.
   useEffect(() => {

@@ -2,7 +2,7 @@
 .oj-wrap { display:grid; gap:18px; padding:2px 0 14px; }
 
 /* ── Hero counter ── */
-.oj-hero { position:relative; overflow:hidden; text-align:center; padding:22px 18px 20px; border-radius:28px; border:1px solid var(--theme-border); border-color:color-mix(in srgb,var(--theme-accent) 30%,transparent); background:linear-gradient(150deg,color-mix(in srgb,var(--theme-accent-action) 26%,var(--theme-surface)),var(--theme-surface) 70%); box-shadow:0 18px 40px -22px rgba(214,86,139,.55); }
+.oj-hero { position:relative; overflow:hidden; text-align:center; padding:22px 18px 20px; border-radius:28px; border:1px solid var(--theme-border); border-color:color-mix(in srgb,var(--theme-accent) 30%,transparent); background:var(--theme-surface); background:linear-gradient(150deg,color-mix(in srgb,var(--theme-accent-action) 26%,var(--theme-surface)),var(--theme-surface) 70%); box-shadow:0 18px 40px -22px rgba(214,86,139,.55); }
 .oj-hero:before { content:""; position:absolute; width:220px; height:220px; right:-90px; top:-100px; border-radius:50%; background:radial-gradient(circle,rgba(243,144,182,.45),transparent 68%); pointer-events:none; }
 .oj-hero:after { content:"♥"; position:absolute; left:-18px; bottom:-46px; font-size:150px; line-height:1; color:var(--theme-accent-action); opacity:.08; pointer-events:none; }
 .oj-hero > * { position:relative; z-index:1; }
@@ -12,7 +12,7 @@
 .oj-total span { display:inline-flex; align-items:center; justify-content:center; gap:6px; font:italic 400 .95rem/1.2 var(--font-editorial); color:var(--theme-text-muted-strong); }
 .oj-total span svg { color:var(--theme-accent); }
 .oj-units { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
-.oj-units div { display:grid; gap:3px; padding:11px 4px; border-radius:16px; border:1px solid var(--theme-border); background:color-mix(in srgb,var(--theme-surface) 80%,transparent); }
+.oj-units div { display:grid; gap:3px; padding:11px 4px; border-radius:16px; border:1px solid var(--theme-border); background:var(--theme-surface); background:color-mix(in srgb,var(--theme-surface) 80%,transparent); }
 .oj-units strong { font:600 1.3rem/1 var(--font-editorial); color:var(--theme-text-strong); font-variant-numeric:tabular-nums; }
 .oj-units span { font:600 .6rem/1 var(--font-ui); letter-spacing:.16em; text-transform:uppercase; color:var(--theme-text-secondary); }
 .oj-next { margin-top:18px; }
@@ -47,13 +47,13 @@
 .oj-moment[data-tone="2"] .oj-node { background:linear-gradient(135deg,#ffb894,#ee7a8f); box-shadow:0 0 0 5px var(--theme-page),0 8px 16px -6px rgba(238,122,143,.7); }
 .oj-moment.is-open .oj-node { transform:scale(1.12); }
 .oj-card { position:relative; overflow:hidden; border-radius:20px; border:1px solid var(--theme-border); background:var(--theme-surface); box-shadow:0 6px 18px var(--theme-shadow-soft); transition:border-color .35s ease,box-shadow .35s ease,background .35s ease; }
-.oj-moment.is-open .oj-card { border-color:var(--theme-accent-border); border-color:color-mix(in srgb,var(--theme-accent) 45%,transparent); background:linear-gradient(180deg,color-mix(in srgb,var(--theme-accent-action) 14%,var(--theme-surface)),var(--theme-surface) 55%); box-shadow:0 16px 34px -16px rgba(214,86,139,.4); }
+.oj-moment.is-open .oj-card { border-color:var(--theme-accent-border); border-color:color-mix(in srgb,var(--theme-accent) 45%,transparent); background:var(--theme-surface); background:linear-gradient(180deg,color-mix(in srgb,var(--theme-accent-action) 14%,var(--theme-surface)),var(--theme-surface) 55%); box-shadow:0 16px 34px -16px rgba(214,86,139,.4); }
 .oj-head { position:relative; width:100%; display:grid; gap:5px; padding:15px 54px 15px 16px; border:0; background:none; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .oj-head:focus-visible { outline:2px solid var(--theme-focus); outline-offset:-3px; border-radius:20px; }
 .oj-date { font:600 .6rem/1.3 var(--font-ui); letter-spacing:.18em; text-transform:uppercase; color:var(--theme-accent-deep); }
 .oj-title { font:600 1.08rem/1.28 var(--font-editorial); letter-spacing:-.01em; color:var(--theme-text-strong); }
-.oj-teaser { font-size:.84rem; line-height:1.55; color:var(--theme-text-secondary); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.oj-moment.is-open .oj-teaser { -webkit-line-clamp:unset; font:italic 400 .92rem/1.6 var(--font-editorial); color:var(--theme-text-muted-strong); }
+.oj-teaser { font-size:.84rem; line-height:1.55; color:var(--theme-text-secondary); display:-webkit-box; -webkit-line-clamp:2; line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.oj-moment.is-open .oj-teaser { -webkit-line-clamp:unset; line-clamp:unset; font:italic 400 .92rem/1.6 var(--font-editorial); color:var(--theme-text-muted-strong); }
 .oj-chevron { position:absolute; right:14px; top:14px; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; border:1px solid var(--theme-border); background:var(--theme-surface); color:var(--theme-accent); transition:transform .4s cubic-bezier(.22,1,.36,1),background .3s ease,color .3s ease,border-color .3s ease; }
 .oj-moment.is-open .oj-chevron { transform:rotate(180deg); background:linear-gradient(135deg,#f390b6,#d3568b); border-color:transparent; color:#fff; }
 
@@ -65,7 +65,7 @@
 .oj-close:focus-visible { outline:2px solid var(--theme-focus); outline-offset:3px; }
 
 /* ── Dreams (future chapter) ── */
-.oj-dreams { padding:20px 18px 22px; border-radius:24px; border:1px dashed color-mix(in srgb,var(--theme-accent) 45%,transparent); background:color-mix(in srgb,var(--theme-accent-action) 9%,var(--theme-surface)); text-align:center; }
+.oj-dreams { padding:20px 18px 22px; border-radius:24px; border:1px dashed var(--theme-accent-border); border-color:color-mix(in srgb,var(--theme-accent) 45%,transparent); background:var(--theme-surface); background:color-mix(in srgb,var(--theme-accent-action) 9%,var(--theme-surface)); text-align:center; }
 .oj-dreams h4 { margin:0 0 14px; font:italic 600 1.2rem/1.2 var(--font-editorial); color:var(--theme-text-strong); }
 .oj-dreams ul { list-style:none; margin:0; padding:0; display:grid; gap:10px; text-align:left; }
 .oj-dreams li { display:flex; align-items:flex-start; gap:10px; padding:11px 14px; border-radius:14px; background:var(--theme-surface); border:1px solid var(--theme-border); font-size:.9rem; line-height:1.5; color:var(--theme-text-strong); }

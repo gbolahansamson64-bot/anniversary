@@ -1,0 +1,62 @@
+/* Memories gallery. Uses the same theme variables as the rest of the app, so light and dark both work. */
+.mg-filters { display: flex; gap: 8px; margin-top: 4px; }
+.mg-filter {
+  flex: 1; height: 36px; border-radius: 999px; cursor: pointer; font-size: 12px;
+  border: 1px solid var(--theme-border); background: var(--theme-surface); color: var(--theme-text-secondary);
+  transition: background .2s, color .2s, border-color .2s;
+}
+.mg-filter span { opacity: .65; margin-left: 3px; font-size: 11px; }
+.mg-filter[aria-selected="true"] { background: var(--theme-accent-action); border-color: var(--theme-accent-border); color: var(--theme-on-accent); }
+.mg-filter:focus-visible, .mg-tile:focus-visible, .mg-nav:focus-visible, .mg-close:focus-visible { outline: 2px solid var(--theme-focus); outline-offset: 2px; }
+
+.mg-hint { margin: 10px 2px 0; text-align: center; font-size: 12px; color: var(--theme-accent-deep); }
+.mg-empty { margin: 40px 0; text-align: center; font-size: 13px; color: var(--theme-text-secondary); }
+
+.mg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 10px; }
+.mg-tile {
+  position: relative; display: block; aspect-ratio: 1 / 1; min-width: 0; padding: 0; overflow: hidden; cursor: pointer;
+  border-radius: 18px; border: 1px solid var(--theme-border); background: var(--theme-surface-subtle);
+  box-shadow: 0 5px 16px var(--theme-shadow-soft);
+}
+.mg-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.mg-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: var(--theme-accent-soft); background: radial-gradient(circle at center, var(--theme-surface-raised), var(--theme-surface)); }
+/* Soft pink veil with a heart, so a picture is only seen clearly once she opens it. */
+.mg-cover { position: absolute; inset: 0; display: grid; place-items: center; color: #ff77b5; pointer-events: none; z-index: 1; }
+.mg-cover::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(255, 61, 154, .2), rgba(16, 7, 13, .85)); opacity: .45; }
+.mg-cover svg { position: relative; filter: drop-shadow(0 0 10px #ff3d9a); }
+html[data-theme="light"] .mg-cover { color: var(--theme-accent-soft); }
+html[data-theme="light"] .mg-cover::before { background: radial-gradient(circle at center, var(--theme-surface-raised), var(--theme-surface)); opacity: .5; }
+html[data-theme="light"] .mg-cover svg { filter: none; }
+.mg-play {
+  position: absolute; right: 8px; top: 8px; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(5, 2, 5, .62); color: #fff; backdrop-filter: blur(4px); z-index: 2;
+}
+.mg-label {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 1px; text-align: left; padding: 22px 10px 8px;
+  background: linear-gradient(transparent, rgba(5, 2, 5, .72)); color: #fff; z-index: 2;
+}
+.mg-label strong { font-size: 11px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mg-label small { font-size: 9px; opacity: .8; }
+
+@media (min-width: 560px) { .mg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.mg-lightbox {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 56px 16px 24px;
+  background: rgba(5, 2, 5, .92); backdrop-filter: blur(14px); color: #fff;
+}
+.mg-stage { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 100%; }
+.mg-media { display: block; max-width: min(92vw, 900px); max-height: 74vh; max-height: 74dvh; width: auto; height: auto; object-fit: contain; border-radius: 16px; background: #000; }
+.mg-caption { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; text-align: center; max-width: min(92vw, 560px); }
+.mg-caption strong { font-size: 14px; font-weight: 600; }
+.mg-caption small { font-size: 11px; opacity: .75; }
+.mg-count { position: absolute; left: 20px; top: 28px; font-size: 12px; opacity: .75; }
+.mg-close, .mg-nav {
+  position: absolute; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  background: rgba(255, 255, 255, .14); color: #fff; backdrop-filter: blur(6px);
+}
+.mg-close { right: 18px; top: 18px; width: 40px; height: 40px; }
+.mg-nav { top: 50%; transform: translateY(-50%); width: 42px; height: 42px; }
+.mg-prev { left: 10px; }
+.mg-next { right: 10px; }
+@media (max-width: 480px) { .mg-nav { top: auto; bottom: 18px; transform: none; } .mg-prev { left: 18px; } .mg-next { right: 18px; } }
+@media (prefers-reduced-motion: reduce) { .mg-filter { transition: none; } }

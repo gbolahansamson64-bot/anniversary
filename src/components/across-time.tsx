@@ -6,19 +6,19 @@ import { Heart } from "lucide-react";
 const LAGOS_TIME_ZONE = "Africa/Lagos";
 const MELBOURNE_TIME_ZONE = "Australia/Melbourne";
 
-const lagosTimeFormatter = new Intl.DateTimeFormat("en-NG", {
+const lagosTimeFormatter = new Intl.DateTimeFormat("en-US-u-nu-latn", {
   timeZone: LAGOS_TIME_ZONE,
   hour: "2-digit",
   minute: "2-digit",
   second: "2-digit",
-  hourCycle: "h23",
+  hour12: true,
 });
-const melbourneTimeFormatter = new Intl.DateTimeFormat("en-AU", {
+const melbourneTimeFormatter = new Intl.DateTimeFormat("en-US-u-nu-latn", {
   timeZone: MELBOURNE_TIME_ZONE,
   hour: "2-digit",
   minute: "2-digit",
   second: "2-digit",
-  hourCycle: "h23",
+  hour12: true,
 });
 const lagosDateFormatter = new Intl.DateTimeFormat("en-NG", {
   timeZone: LAGOS_TIME_ZONE,
@@ -41,6 +41,19 @@ const melbourneZoneFormatter = new Intl.DateTimeFormat("en-AU", {
 
 type AcrossTimeProps = { now: Date | null };
 
+/** Splits a 12-hour time into "08:40:54" and "PM" so the AM/PM can be shown smaller beside it. */
+function splitClock(formatter: Intl.DateTimeFormat, now: Date | null) {
+  if (!now) return { time: "--:--:--", period: "" };
+  const parts = formatter.formatToParts(now);
+  const period = parts.find((part) => part.type === "dayPeriod")?.value.toUpperCase() ?? "";
+  const time = parts.filter((part) => part.type !== "dayPeriod").map((part) => part.value).join("").trim();
+  return { time, period };
+}
+
+function ClockText({ clock }: { clock: { time: string; period: string } }) {
+  return <>{clock.time}{clock.period ? <span className="zone-clock-period" style={{ marginLeft: "0.3em", fontSize: "0.4em", letterSpacing: "0.1em", fontFamily: "var(--font-ui)", fontWeight: 600 }}>{clock.period}</span> : null}</>;
+}
+
 function melbourneZoneName(now: Date | null) {
   if (!now) return "AEST / AEDT";
   return melbourneZoneFormatter.formatToParts(now).find((part) => part.type === "timeZoneName")?.value ?? "AEST / AEDT";
@@ -48,7 +61,6 @@ function melbourneZoneName(now: Date | null) {
 
 export default function AcrossTime({ now }: AcrossTimeProps) {
   const timestamp = now?.toISOString();
-  const clockPlaceholder = "--:--:--";
 
   return (
     <motion.section
@@ -65,9 +77,9 @@ export default function AcrossTime({ now }: AcrossTimeProps) {
 
       <div className="across-time-clocks">
         <article className="zone-clock">
-          <p className="zone-clock-person">YOU</p>
+          <p className="zone-clock-person">ME</p>
           <h3>Lagos, Nigeria</h3>
-          <time className="zone-clock-time" dateTime={timestamp}>{now ? lagosTimeFormatter.format(now) : clockPlaceholder}</time>
+          <time className="zone-clock-time" dateTime={timestamp}><ClockText clock={splitClock(lagosTimeFormatter, now)} /></time>
           <div className="zone-clock-details">
             <time dateTime={timestamp}>{now ? lagosDateFormatter.format(now) : "Local date"}</time>
             <span className="zone-clock-zone">WAT</span>
@@ -77,9 +89,9 @@ export default function AcrossTime({ now }: AcrossTimeProps) {
         <div className="across-time-connector" aria-hidden="true"><Heart size={17} fill="currentColor" /></div>
 
         <article className="zone-clock zone-clock-love">
-          <p className="zone-clock-person">MY LOVE <Heart size={12} fill="currentColor" aria-hidden="true" /></p>
+          <p className="zone-clock-person">YOU <Heart size={12} fill="currentColor" aria-hidden="true" /></p>
           <h3>Melbourne, Australia</h3>
-          <time className="zone-clock-time" dateTime={timestamp}>{now ? melbourneTimeFormatter.format(now) : clockPlaceholder}</time>
+          <time className="zone-clock-time" dateTime={timestamp}><ClockText clock={splitClock(melbourneTimeFormatter, now)} /></time>
           <div className="zone-clock-details">
             <time dateTime={timestamp}>{now ? melbourneDateFormatter.format(now) : "Local date"}</time>
             <span className="zone-clock-zone">{melbourneZoneName(now)}</span>

@@ -1,17 +1,19 @@
 "use client";
 
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "framer-motion";
-import { CalendarHeart, Heart, Images, LockKeyhole, MessageCircleHeart, Settings, Sparkles, Star, Gift, X, ArrowLeft, ArrowRight, Send, ImagePlus, ArrowUpRight, Sun, Moon, Monitor, Clock, LogOut, Camera, Play, Trash2 } from "lucide-react";
-import { type ChangeEvent, useEffect, useRef, useState } from "react";
+import { CalendarHeart, Heart, Images, LockKeyhole, MessageCircleHeart, Settings, Sparkles, Star, Gift, X, ArrowLeft, ArrowRight, Send, ArrowUpRight, Sun, Moon, Monitor, Clock, LogOut, Camera } from "lucide-react";
+import { type ChangeEvent, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import AcrossTime from "./across-time";
 import { useTheme, type ThemePreference } from "./theme-provider";
 import HeartParticles from "./heart-particles";
 import FloatingHearts from "./floating-hearts";
+import { useBackgroundMusic } from "./background-music";
 import SurpriseLetter from "./surprise-letter";
 import LoveNotes, { type LoveNote } from "./love-notes";
 import OurJourney, { type JourneyChapter } from "./our-journey";
-import { deleteMemory, loadMemories, saveMemory } from "@/lib/memory-store";
+import MemoriesGallery from "./memories-gallery";
+import { avatarUrl } from "@/lib/cloudinary";
 
 type Relationship = {
   readonly girlfriendName: string; readonly yourName: string; readonly startDate: string; readonly greeting: string; readonly anniversaryMessage: string; readonly profileImage: string;
@@ -54,28 +56,47 @@ const sections = [
   { id: "more", title: "More", description: "The rest of our world", icon: Star },
 ];
 
-const RELATIONSHIP_TIME_ZONE = "Africa/Lagos";
-const lagosPartsFormatter = new Intl.DateTimeFormat("en-US-u-nu-latn", {
-  timeZone: RELATIONSHIP_TIME_ZONE,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-  hourCycle: "h23",
-});
+/** Used only if the phone's own time zone cannot be read. */
+const FALLBACK_TIME_ZONE = "Africa/Lagos";
+const partsFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function partsFormatter(zone: string) {
+  let formatter = partsFormatters.get(zone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-US-u-nu-latn", {
+      timeZone: zone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    });
+    partsFormatters.set(zone, formatter);
+  }
+  return formatter;
+}
+
+/** The time zone of whoever is holding the phone (Melbourne for her, Lagos for you). */
+function readDeviceTimeZone() {
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (zone) { partsFormatter(zone); return zone; }
+  } catch { /* unknown zone: use the fallback */ }
+  return FALLBACK_TIME_ZONE;
+}
 
 type ZonedParts = { year: number; month: number; day: number; hour: number; minute: number; second: number };
 
-function getLagosParts(date: Date): ZonedParts {
-  const parts = lagosPartsFormatter.formatToParts(date);
+function getZonedParts(date: Date, zone: string): ZonedParts {
+  const parts = partsFormatter(zone).formatToParts(date);
   const read = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value ?? 0);
   return { year: read("year"), month: read("month"), day: read("day"), hour: read("hour"), minute: read("minute"), second: read("second") };
 }
 
-/** Resolve the date-only relationship start at midnight in Lagos without assuming a UTC offset. */
-function relationshipStartInstant(startDate: string) {
+/** Resolve the date-only relationship start at midnight in the given time zone without assuming a UTC offset. */
+function relationshipStartInstant(startDate: string, zone: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return null;
   const [year, month, day] = startDate.split("-").map(Number);
   const targetAsUtc = Date.UTC(year, month - 1, day);
@@ -84,7 +105,7 @@ function relationshipStartInstant(startDate: string) {
 
   let timestamp = targetAsUtc;
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    const parts = getLagosParts(new Date(timestamp));
+    const parts = getZonedParts(new Date(timestamp), zone);
     const representedAsUtc = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
     const adjustment = targetAsUtc - representedAsUtc;
     timestamp += adjustment;
@@ -93,15 +114,15 @@ function relationshipStartInstant(startDate: string) {
   return new Date(timestamp);
 }
 
-function duration(startDate: string, now: Date | null) {
+function duration(startDate: string, now: Date | null, zone: string) {
   const empty = { years: 0, months: 0, days: 0, total: 0, hours: 0, minutes: 0, seconds: 0 };
   if (!now) return empty;
 
-  const start = relationshipStartInstant(startDate);
+  const start = relationshipStartInstant(startDate, zone);
   if (!start || start.getTime() > now.getTime()) return empty;
 
   const [startYear, startMonth, startDay] = startDate.split("-").map(Number);
-  const current = getLagosParts(now);
+  const current = getZonedParts(now, zone);
   let years = current.year - startYear;
   let months = current.month - startMonth;
   let days = current.day - startDay;
@@ -128,29 +149,29 @@ function duration(startDate: string, now: Date | null) {
   };
 }
 
-function nextAnniversary(startDate: string, now: Date | null) {
+function nextAnniversary(startDate: string, now: Date | null, zone: string) {
   if (!now) return null;
   const [startYear, month, day] = startDate.split("-").map(Number);
   if (!startYear || !month || !day) return null;
 
-  const today = getLagosParts(now);
+  const today = getZonedParts(now, zone);
   let year = today.year;
   const buildDate = (targetYear: number) => `${targetYear}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-  let anniversary = relationshipStartInstant(buildDate(year));
+  let anniversary = relationshipStartInstant(buildDate(year), zone);
   if (!anniversary) return null;
 
-  const anniversaryParts = getLagosParts(anniversary);
+  const anniversaryParts = getZonedParts(anniversary, zone);
   const anniversaryDay = Date.UTC(anniversaryParts.year, anniversaryParts.month - 1, anniversaryParts.day);
   const todayDay = Date.UTC(today.year, today.month - 1, today.day);
   if (anniversaryDay < todayDay) {
     year += 1;
-    anniversary = relationshipStartInstant(buildDate(year));
+    anniversary = relationshipStartInstant(buildDate(year), zone);
   }
   if (!anniversary) return null;
 
   return {
     dateTime: anniversary.toISOString(),
-    label: new Intl.DateTimeFormat("en-NG", { timeZone: RELATIONSHIP_TIME_ZONE, day: "numeric", month: "short", year: "numeric" }).format(anniversary),
+    label: new Intl.DateTimeFormat("en-GB", { timeZone: zone, day: "numeric", month: "short", year: "numeric" }).format(anniversary),
   };
 }
 
@@ -158,11 +179,13 @@ export default function PrivateSpace({ relationship }: { relationship: Relations
   const shouldReduceMotion = useReducedMotion();
   const [active, setActive] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
-  const [selectedPhoto, setSelectedPhoto] = useState<number | null>(null);
   const [showMoreMobile, setShowMoreMobile] = useState(false);
   const [messages, setMessages] = useState(["I made this little world just for you ❤️", "Every day with you is my favorite."]);
   const [draft, setDraft] = useState("");
   const [now, setNow] = useState<Date | null>(null);
+  const [zone, setZone] = useState(FALLBACK_TIME_ZONE);
+  const { start: startMusic } = useBackgroundMusic();
+  useEffect(() => { startMusic(); }, [startMusic]);
   const [photo, setPhoto] = useState<string | null>(null);
   useEffect(() => {
     try { const saved = window.localStorage.getItem(PHOTO_KEY); if (saved) setPhoto(saved); } catch { /* storage unavailable */ }
@@ -173,9 +196,10 @@ export default function PrivateSpace({ relationship }: { relationship: Relations
       if (next) window.localStorage.setItem(PHOTO_KEY, next); else window.localStorage.removeItem(PHOTO_KEY);
     } catch { /* storage unavailable */ }
   }
-  const avatarSrc = photo || relationship.profileImage || "";
+  const avatarSrc = photo || avatarUrl(relationship.profileImage) || "";
   useEffect(() => {
     const updateTime = () => setNow(new Date());
+    setZone(readDeviceTimeZone());
     updateTime();
     const timer = window.setInterval(updateTime, 1_000);
     document.addEventListener("visibilitychange", updateTime);
@@ -184,7 +208,7 @@ export default function PrivateSpace({ relationship }: { relationship: Relations
       document.removeEventListener("visibilitychange", updateTime);
     };
   }, []);
-  const elapsed = duration(relationship.startDate, now);
+  const elapsed = duration(relationship.startDate, now, zone);
   const liveClock = [elapsed.hours, elapsed.minutes, elapsed.seconds]
     .map((part) => String(part).padStart(2, "0"))
     .join(":");
@@ -195,7 +219,7 @@ export default function PrivateSpace({ relationship }: { relationship: Relations
   ].filter(Boolean).join(" · ");
   const startDateLabel = new Intl.DateTimeFormat("en", { month: "long", day: "numeric", year: "numeric" })
     .format(new Date(`${relationship.startDate}T12:00:00`));
-  const nextAnniversaryDate = nextAnniversary(relationship.startDate, now);
+  const nextAnniversaryDate = nextAnniversary(relationship.startDate, now, zone);
 
   function sendMessage() { if (!draft.trim()) return; setMessages((items) => [...items, draft.trim()]); setDraft(""); }
   async function logout() { await fetch("/api/logout", { method: "POST" }); window.location.reload(); }
@@ -210,7 +234,7 @@ export default function PrivateSpace({ relationship }: { relationship: Relations
           {active ? (
             <section className="feature-view" key={active}>
               <header className="feature-header"><button className="round-button" onClick={() => setActive(null)} aria-label="Back"><ArrowLeft size={19} /></button><h2>{sections.find((item) => item.id === active)?.title}</h2><button className="round-button" onClick={() => setActive(null)} aria-label="Close"><X size={18} /></button></header>
-              {active === "memories" && <Memories selected={selectedPhoto} setSelected={setSelectedPhoto} />}
+              {active === "memories" && <MemoriesGallery />}
               {active === "notes" && <Notes relationship={relationship} />}
               {active === "journey" && <Journey relationship={relationship} elapsed={elapsed} now={now} anniversary={nextAnniversaryDate} startLabel={startDateLabel} />}
               {active === "surprises" && <Surprises revealed={revealed} setRevealed={setRevealed} />}
@@ -300,96 +324,6 @@ export default function PrivateSpace({ relationship }: { relationship: Relations
     </main>
     </MotionConfig>
   );
-}
-
-type MemoryItem = { id: string; name: string; kind: "image" | "video"; url: string };
-const MIN_MEMORY_SLOTS = 6;
-
-function Memories({ selected, setSelected }: { selected: number | null; setSelected: (value: number | null) => void }) {
-  const [items, setItems] = useState<MemoryItem[]>([]);
-  const [message, setMessage] = useState("");
-  const urlsRef = useRef<string[]>([]);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  function toItem(id: string, name: string, type: string, blob: Blob): MemoryItem {
-    const url = URL.createObjectURL(blob);
-    urlsRef.current.push(url);
-    return { id, name, kind: type.startsWith("video/") ? "video" : "image", url };
-  }
-
-  useEffect(() => {
-    let cancelled = false;
-    loadMemories()
-      .then((records) => { if (!cancelled) setItems(records.map((record) => toItem(record.id, record.name, record.type, record.blob))); })
-      .catch(() => { if (!cancelled) setMessage("Your saved memories couldn\u2019t be loaded on this device."); });
-    return () => {
-      cancelled = true;
-      urlsRef.current.forEach((url) => URL.revokeObjectURL(url));
-      urlsRef.current = [];
-    };
-  }, []);
-
-  async function handleFiles(event: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.target.files ?? []);
-    event.target.value = "";
-    if (!files.length) return;
-    setMessage("");
-    let failed = 0;
-    for (const file of files) {
-      if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) { failed += 1; continue; }
-      const id = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-      try {
-        await saveMemory({ id, name: file.name, type: file.type, blob: file, addedAt: Date.now() });
-        const item = toItem(id, file.name, file.type, file);
-        setItems((current) => [...current, item]);
-      } catch { failed += 1; }
-    }
-    if (failed) setMessage(`${failed} ${failed === 1 ? "file" : "files"} couldn\u2019t be added. Please try again.`);
-  }
-
-  async function removeSelected() {
-    if (selected === null || !items[selected]) return;
-    if (!window.confirm("Remove this memory?")) return;
-    const item = items[selected];
-    try {
-      await deleteMemory(item.id);
-      URL.revokeObjectURL(item.url);
-      urlsRef.current = urlsRef.current.filter((url) => url !== item.url);
-      setItems((current) => current.filter((entry) => entry.id !== item.id));
-      setSelected(null);
-    } catch { setMessage("That memory couldn\u2019t be removed. Please try again."); }
-  }
-
-  const slots = Math.max(MIN_MEMORY_SLOTS, items.length + (items.length % 2));
-  const current = selected !== null ? items[selected] : undefined;
-
-  return <>
-    <label className="upload-button"><ImagePlus size={18} /> Add photos &amp; videos<input ref={inputRef} type="file" accept="image/*,video/*" multiple hidden onChange={handleFiles} /></label>
-    {message && <p className="memory-message" role="alert">{message}</p>}
-    {items.length > 0 && <p className="memory-hint">Tap any picture or video to see it clearly 💗</p>}
-    <div className="memory-grid">
-      {Array.from({ length: slots }, (_, index) => {
-        const item = items[index];
-        const label = `Memory ${String(index + 1).padStart(2, "0")}`;
-        return <motion.button key={item?.id ?? `empty-${index}`} type="button" className="memory-card" aria-label={item ? `Open ${label}` : `Add a photo or video to ${label}`} onClick={() => item ? setSelected(index) : inputRef.current?.click()} whileTap={{ scale: 0.96 }}>
-          <div className="memory-art">
-            {item?.kind === "image" && <img src={item.url} alt="" loading="lazy" draggable={false} />}
-            {item?.kind === "video" && <><video src={`${item.url}#t=0.1`} preload="metadata" muted playsInline tabIndex={-1} /><span className="memory-play" aria-hidden="true"><Play size={13} fill="currentColor" /></span></>}
-            {item && <span className="memory-cover" aria-hidden="true"><Heart size={26} fill="currentColor" /></span>}
-            {!item && <Heart size={26} fill="currentColor" />}
-          </div>
-          <span>{label}</span>
-        </motion.button>;
-      })}
-    </div>
-    {current && <motion.div className="lightbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={() => setSelected(null)}>
-      <button aria-label="Close" onClick={() => setSelected(null)}><X /></button>
-      <button className="lightbox-remove" aria-label="Remove this memory" onClick={(event) => { event.stopPropagation(); void removeSelected(); }}><Trash2 size={18} /></button>
-      {current.kind === "image"
-        ? <img className="lightbox-media" src={current.url} alt="" onClick={(event) => event.stopPropagation()} />
-        : <video className="lightbox-media" src={current.url} controls autoPlay playsInline onClick={(event) => event.stopPropagation()} />}
-    </motion.div>}
-  </>;
 }
 
 function Notes({ relationship }: { relationship: Relationship }) {

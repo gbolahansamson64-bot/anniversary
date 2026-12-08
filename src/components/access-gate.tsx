@@ -2,12 +2,16 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, Delete, Heart, LockKeyhole } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { type KeyboardEvent, useState } from "react";
 import HeartParticles from "./heart-particles";
 import FloatingHearts from "./floating-hearts";
+import { useBackgroundMusic } from "./background-music";
 
 export default function AccessGate() {
   const shouldReduceMotion = useReducedMotion();
+  const router = useRouter();
+  const music = useBackgroundMusic();
   const [digits, setDigits] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -42,16 +46,19 @@ export default function AccessGate() {
   async function unlock() {
     const pin = digits.join("");
     if (pin.length !== 4 || loading) return;
+    music.prime(); // this tap lets the browser play sound later
     setLoading(true);
     setError("");
     try {
       const response = await fetch("/api/unlock", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Oops! That's not our special date 💗");
+      music.start();
       setSuccess(true);
-      setTimeout(() => window.location.reload(), 3_200);
+      setTimeout(() => router.refresh(), 3_200);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Oops! That's not our special date 💗");
+      music.cancel();
       setDigits([]);
       setLoading(false);
     }

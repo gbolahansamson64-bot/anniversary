@@ -5,7 +5,7 @@ export const relationship = {
   startDate: "2022-12-15",
   greeting: "My Love, Tunmise❤️",
   anniversaryMessage: "Our fourth anniversary is December 15, 2026. Four years of love, laughter, and endless memories—and this is just the beginning... ∞",
-  profileImage: "", // Optional image URL; leave blank to use initials.
+  profileImage: "https://res.cloudinary.com/xy9gqdsv/image/upload/v1796675215/e6bf6059-ba12-4703-9956-ecca881776ea.jpg", // Cloudinary link to her photo. Leave blank to use her initial.
   notes: [
     {
       title: "A little reminder", tag: "FOR ANY DAY", date: "Whenever you need it", icon: "sparkles",
