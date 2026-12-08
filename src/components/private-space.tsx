@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "framer-motion";
-import { CalendarHeart, Heart, Images, LockKeyhole, MessageCircleHeart, Settings, Sparkles, Star, Gift, X, ArrowLeft, ArrowRight, Send, ArrowUpRight, Sun, Moon, Monitor, Clock, LogOut, Camera } from "lucide-react";
+import { CalendarHeart, Heart, Images, MessageCircleHeart, Settings, Sparkles, Star, Gift, X, ArrowLeft, ArrowRight, Send, LockKeyhole, ArrowUpRight, Sun, Moon, Monitor, Clock, LogOut, Camera } from "lucide-react";
 import { type ChangeEvent, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import AcrossTime from "./across-time";
@@ -13,6 +13,9 @@ import SurpriseLetter from "./surprise-letter";
 import LoveNotes, { type LoveNote } from "./love-notes";
 import OurJourney, { type JourneyChapter } from "./our-journey";
 import MemoriesGallery from "./memories-gallery";
+import IdleLogout from "./idle-logout";
+import TeddySurprise from "./teddy-surprise";
+import LittleReminder from "./little-reminder";
 import { avatarUrl } from "@/lib/cloudinary";
 
 type Relationship = {
@@ -178,7 +181,6 @@ function nextAnniversary(startDate: string, now: Date | null, zone: string) {
 export default function PrivateSpace({ relationship }: { relationship: Relationship }) {
   const shouldReduceMotion = useReducedMotion();
   const [active, setActive] = useState<string | null>(null);
-  const [revealed, setRevealed] = useState(false);
   const [showMoreMobile, setShowMoreMobile] = useState(false);
   const [messages, setMessages] = useState(["I made this little world just for you ❤️", "Every day with you is my favorite."]);
   const [draft, setDraft] = useState("");
@@ -226,6 +228,7 @@ export default function PrivateSpace({ relationship }: { relationship: Relations
 
   return (
     <MotionConfig reducedMotion="user">
+    <IdleLogout />
     <main className="space-shell dashboard-shell">
       <div className="ambient ambient-one" /><div className="ambient ambient-two" /><div className="dashboard-noise" />
       <FloatingHearts variant="page" />
@@ -237,7 +240,7 @@ export default function PrivateSpace({ relationship }: { relationship: Relations
               {active === "memories" && <MemoriesGallery />}
               {active === "notes" && <Notes relationship={relationship} />}
               {active === "journey" && <Journey relationship={relationship} elapsed={elapsed} now={now} anniversary={nextAnniversaryDate} startLabel={startDateLabel} />}
-              {active === "surprises" && <Surprises revealed={revealed} setRevealed={setRevealed} />}
+              {active === "surprises" && <Surprises />}
               {active === "chat" && <Chat messages={messages} draft={draft} setDraft={setDraft} sendMessage={sendMessage} />}
               {active === "more" && <More relationship={relationship} elapsed={elapsed} logout={logout} avatarSrc={avatarSrc} hasCustomPhoto={Boolean(photo)} onPhotoChange={savePhoto} />}
             </section>
@@ -334,9 +337,11 @@ function Journey({ relationship, elapsed, now, anniversary, startLabel }: { rela
   return <OurJourney chapters={relationship.journey} dreams={relationship.futureDreams} elapsed={elapsed} ready={now !== null} now={now} anniversary={anniversary} startLabel={startLabel} />;
 }
 
-function Surprises({ revealed, setRevealed }: { revealed: boolean; setRevealed: (value: boolean) => void }) {
+function Surprises() {
   const [letterOpen, setLetterOpen] = useState(false);
-  return <><motion.button className="sl-open-button" type="button" onClick={() => setLetterOpen(true)} whileTap={{ scale: 0.98 }}><span className="sl-open-icon"><Heart size={22} fill="currentColor" /></span><span className="sl-open-copy"><strong>Open Your Surprise ❤️</strong><small>A letter, written just for you</small></span></motion.button><motion.button className="surprise-card glass" onClick={() => setRevealed(!revealed)} whileTap={{ scale: 0.98 }}><Sparkles size={25} /><h3>{revealed ? "Our fourth year is only the beginning ✨" : "Tap for your anniversary surprise"}</h3><p>{revealed ? "I choose you, today and every day after this. I love you more than my words could ever hold. 💗" : "There is something special hidden here…"}</p></motion.button><div className="secret-row"><div className="secret-card glass"><LockKeyhole /><span>Another secret</span></div><div className="secret-card glass"><Gift /><span>Little reminder</span></div></div><SurpriseLetter open={letterOpen} onClose={() => setLetterOpen(false)} /></>;
+  const [teddyOpen, setTeddyOpen] = useState(false);
+  const [reminderOpen, setReminderOpen] = useState(false);
+  return <><motion.button className="sl-open-button" type="button" onClick={() => setLetterOpen(true)} whileTap={{ scale: 0.98 }}><span className="sl-open-icon"><Heart size={22} fill="currentColor" /></span><span className="sl-open-copy"><strong>Open Your Surprise ❤️</strong><small>A letter, written just for you</small></span></motion.button><motion.button className="surprise-card glass" onClick={() => setTeddyOpen(true)} whileTap={{ scale: 0.98 }}><Sparkles size={25} /><h3>Tap for your anniversary surprise</h3><p>There is something special hidden here…</p></motion.button><div className="secret-row"><div className="secret-card glass"><LockKeyhole /><span>Another secret</span></div><button type="button" className="secret-card glass secret-button" onClick={() => setReminderOpen(true)}><Gift /><span>Little reminder</span></button></div><SurpriseLetter open={letterOpen} onClose={() => setLetterOpen(false)} /><TeddySurprise open={teddyOpen} onClose={() => setTeddyOpen(false)} /><LittleReminder open={reminderOpen} onClose={() => setReminderOpen(false)} /></>;
 }
 
 function Chat({ messages, draft, setDraft, sendMessage }: { messages: string[]; draft: string; setDraft: (value: string) => void; sendMessage: () => void }) {

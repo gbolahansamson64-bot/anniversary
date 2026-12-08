@@ -60,3 +60,17 @@ html[data-theme="light"] .mg-cover svg { filter: none; }
 .mg-next { right: 10px; }
 @media (max-width: 480px) { .mg-nav { top: auto; bottom: 18px; transform: none; } .mg-prev { left: 18px; } .mg-next { right: 18px; } }
 @media (prefers-reduced-motion: reduce) { .mg-filter { transition: none; } }
+
+/* Loading heart shown while the big picture or video is on its way. */
+.mg-loader { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: #ff77b5; }
+.mg-loader svg { filter: drop-shadow(0 0 12px rgba(255, 61, 154, .55)); animation: mg-beat 1.1s ease-in-out infinite; }
+.mg-media.is-loading { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.mg-error { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 0; max-width: min(80vw, 320px); text-align: center; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, .85); }
+.mg-error svg { color: #ff77b5; }
+@keyframes mg-beat {
+  0%, 100% { transform: scale(1); opacity: .85; }
+  20% { transform: scale(1.22); opacity: 1; }
+  40% { transform: scale(1); opacity: .9; }
+  60% { transform: scale(1.12); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .mg-loader svg { animation: none; } }

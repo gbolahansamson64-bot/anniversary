@@ -46,6 +46,40 @@ function Tile({ memory, label, onOpen }: { memory: Memory; label: string; onOpen
   );
 }
 
+/** The big picture or video. Shows a soft pulsing heart until the file has actually arrived. */
+function Stage({ memory }: { memory: Memory }) {
+  const [ready, setReady] = useState(false);
+  const [buffering, setBuffering] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  // A picture that is already cached can finish loading before React attaches onLoad.
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) setReady(true);
+  }, []);
+
+  const showLoader = !failed && (!ready || buffering);
+  const hasText = Boolean(memory.caption || memory.date);
+
+  return <>
+    {showLoader && <div className="mg-loader" role="status" aria-label="Loading"><Heart size={44} fill="currentColor" /></div>}
+    {failed && <p className="mg-error" role="alert"><Heart size={26} fill="currentColor" />This one couldn’t load. Please check your connection and try again 💗</p>}
+    <div className="mg-stage" onClick={(event) => event.stopPropagation()}>
+      {!failed && (memory.type === "image"
+        ? <img ref={imgRef} className={`mg-media${ready ? "" : " is-loading"}`} src={bigSrc(memory)} alt={memory.caption ?? ""} onLoad={() => setReady(true)} onError={() => setFailed(true)} />
+        : <video className={`mg-media${ready ? "" : " is-loading"}`} src={memory.src} poster={posterSrc(memory) || undefined} controls autoPlay playsInline preload="metadata"
+            onLoadedMetadata={() => setReady(true)} onLoadedData={() => setReady(true)} onCanPlay={() => setBuffering(false)} onPlaying={() => setBuffering(false)} onWaiting={() => setBuffering(true)} onError={() => setFailed(true)} />)}
+      {hasText && ready && (
+        <p className="mg-caption">
+          {memory.caption && <strong>{memory.caption}</strong>}
+          {memory.date && <small>{memory.date}</small>}
+        </p>
+      )}
+    </div>
+  </>;
+}
+
 function Lightbox({ items, index, onClose, onMove }: { items: Memory[]; index: number; onClose: () => void; onMove: (next: number) => void }) {
   const music = useBackgroundMusic();
   const touchX = useRef<number | null>(null);
@@ -99,17 +133,7 @@ function Lightbox({ items, index, onClose, onMove }: { items: Memory[]; index: n
       <button type="button" className="mg-close" aria-label="Close" onClick={(event) => { event.stopPropagation(); onClose(); }}><X size={18} /></button>
       <span className="mg-count">{index + 1} / {items.length}</span>
 
-      <div className="mg-stage" onClick={(event) => event.stopPropagation()}>
-        {current.type === "image"
-          ? <img key={current.id} className="mg-media" src={bigSrc(current)} alt={current.caption ?? ""} />
-          : <video key={current.id} className="mg-media" src={current.src} poster={posterSrc(current) || undefined} controls autoPlay playsInline preload="metadata" />}
-        {(current.caption || current.date) && (
-          <p className="mg-caption">
-            {current.caption && <strong>{current.caption}</strong>}
-            {current.date && <small>{current.date}</small>}
-          </p>
-        )}
-      </div>
+      <Stage key={current.id} memory={current} />
 
       {hasPrev && <button type="button" className="mg-nav mg-prev" aria-label="Previous" onClick={(event) => { event.stopPropagation(); prev(); }}><ArrowLeft size={20} /></button>}
       {hasNext && <button type="button" className="mg-nav mg-next" aria-label="Next" onClick={(event) => { event.stopPropagation(); next(); }}><ArrowRight size={20} /></button>}

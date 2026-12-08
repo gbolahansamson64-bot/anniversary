@@ -53,6 +53,7 @@ export default function AccessGate() {
       const response = await fetch("/api/unlock", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Oops! That's not our special date 💗");
+      try { window.localStorage.setItem("our-space-last-active", String(Date.now())); } catch { /* storage unavailable */ }
       music.start();
       setSuccess(true);
       setTimeout(() => router.refresh(), 3_200);
