@@ -1,0 +1,94 @@
+.bubble { overflow-wrap: anywhere; white-space: pre-wrap; }
+.bubble .chat-time { display: block; margin-top: 4px; font-size: 9px; opacity: .62; white-space: normal; }
+.bubble.mine .chat-time { text-align: right; }
+.chat-note { margin: 0; padding: 4px 10px 8px; text-align: center; font-size: 10px; opacity: .7; }
+.chat-note[role="alert"] { opacity: 1; color: #e0547f; }
+.chat-note button { margin-left: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.chat-compose button:disabled { opacity: .55; }
+.chat-compose button + button { margin-left: 6px; }
+.chat-status { position: relative; }
+.chat-clear { position: absolute; right: 2px; top: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 9px; text-decoration: underline; opacity: .7; cursor: pointer; }
+.chat-clear:disabled { opacity: .3; cursor: default; text-decoration: none; }
+.bubble .cx-note { white-space: normal; }
+
+/* ===== Full-screen chat: only while she is in the chat. The bottom navigation is hidden here and comes back when she leaves. ===== */
+.space-shell.dashboard-shell.chat-open { height: 100vh; height: var(--chat-vh, 100dvh); min-height: 0; overflow: hidden; }
+.dashboard-shell.chat-open .dashboard-phone { height: 100%; min-height: 0; overflow: hidden; }
+.dashboard-shell.chat-open .mobile-tabbar { display: none; }
+.dashboard-shell.chat-open .feature-view {
+	height: calc(var(--chat-vh, 100dvh) / var(--mobile-zoom, 1));
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	padding: 0 16px max(10px, env(safe-area-inset-bottom));
+}
+.dashboard-shell.chat-open .feature-header { flex: none; }
+.dashboard-shell.chat-open .chat-view { flex: 1 1 0; height: auto; min-height: 0; width: 100%; }
+.dashboard-shell.chat-open .chat-status { flex: none; }
+.dashboard-shell.chat-open .messages { min-height: 0; overflow-x: hidden; overscroll-behavior: contain; }
+.dashboard-shell.chat-open .chat-compose { flex: none; }
+
+/* Desktop and tablet: the chat fills the whole window height, with a comfortable reading width. */
+@media (min-width: 521px) {
+	.dashboard-shell.chat-open .feature-view { padding: 0 24px 18px; }
+	.dashboard-shell.chat-open .feature-header,
+	.dashboard-shell.chat-open .chat-view { width: 100%; max-width: 860px; margin-left: auto; margin-right: auto; }
+	.dashboard-shell.chat-open .messages { gap: 10px; padding: 8px 12px; }
+	.dashboard-shell.chat-open .bubble { font-size: 13.5px; padding: 11px 14px; }
+	.dashboard-shell.chat-open .bubble .chat-time { font-size: 10.5px; }
+	.dashboard-shell.chat-open .chat-compose { height: 56px; }
+	.dashboard-shell.chat-open .chat-compose input { font-size: 14px; }
+	.dashboard-shell.chat-open .chat-status { font-size: 11px; }
+	.dashboard-shell.chat-open .chat-clear { font-size: 11px; }
+}
+
+/* Love Letter reference displayed inside a sent or received chat message */
+.chat-letter-message-context {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-bottom: 9px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(220, 105, 151, 0.09);
+  border: 1px solid rgba(220, 105, 151, 0.2);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.chat-letter-message-context > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #d66b98;
+}
+
+.chat-letter-message-context > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.chat-letter-message-context span {
+  font-size: 9px;
+  line-height: 1.3;
+  opacity: 0.7;
+}
+
+.chat-letter-message-context strong {
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .chat-letter-message-context {
+    padding: 7px 9px;
+    margin-bottom: 8px;
+  }
+
+  .chat-letter-message-context strong {
+    font-size: 10px;
+  }
+}

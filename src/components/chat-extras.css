@@ -1,0 +1,62 @@
+/* Voice notes + confirm dialog. Shared by her chat and the admin Messages page.
+   Text and waveform use the colour of whatever they sit in (currentColor), and the accents reuse the colours that already exist on each side. */
+
+.cx-panel, .cx-mic, .cx-dialog { --cx-solid: #ff3d9a; --cx-grad: #ff3d9a; }
+html[data-theme="light"] .cx-panel, html[data-theme="light"] .cx-mic, html[data-theme="light"] .cx-dialog { --cx-solid: #c56c8e; --cx-grad: #c56c8e; }
+
+/* Player */
+.cx-note { display: flex; align-items: center; gap: 10px; min-width: min(210px, 60vw); }
+.cx-audio { display: none; }
+.cx-play { flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: inherit; background: color-mix(in srgb, currentColor 20%, transparent); cursor: pointer; }
+.cx-play:focus-visible, .cx-btn:focus-visible, .cx-pill:focus-visible, .cx-mic:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.cx-wave { flex: 1; min-width: 0; height: 30px; display: flex; align-items: center; gap: 2px; cursor: pointer; }
+.cx-wave span { flex: 1; min-width: 2px; max-width: 4px; border-radius: 2px; background: currentColor; opacity: .38; transition: opacity .12s; }
+.cx-wave span.on { opacity: 1; }
+.cx-time { flex: none; min-width: 32px; text-align: right; font-size: 10px; font-variant-numeric: tabular-nums; opacity: .85; }
+
+/* Recorder */
+.cx-mic { width: 39px; height: 39px; padding: 0; border-radius: 50%; display: grid; place-items: center; flex: none; cursor: pointer; background: transparent; color: inherit; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); opacity: .85; }
+.cx-mic:disabled { opacity: .45; }
+html .chat-compose button.cx-mic, html[data-theme="light"] .chat-compose button.cx-mic { background: transparent; color: inherit; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); }
+.cx-panel { display: grid; gap: 10px; padding: 10px 12px; border-radius: 22px; border: 1px solid rgba(255, 143, 199, .22); background: rgba(31, 9, 24, .8); }
+html[data-theme="light"] .cx-panel { border-color: var(--theme-border); background: var(--theme-surface); box-shadow: 0 4px 14px rgba(56, 33, 46, .05); }
+.cx-row { display: flex; align-items: center; gap: 10px; }
+.cx-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--cx-solid); animation: cx-pulse 1s ease-in-out infinite; }
+@keyframes cx-pulse { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
+.cx-clock { flex: none; min-width: 34px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.cx-live { flex: 1; min-width: 0; height: 28px; display: flex; align-items: center; justify-content: flex-end; gap: 2px; overflow: hidden; }
+.cx-live span { flex: none; width: 3px; border-radius: 2px; background: var(--cx-solid); transition: height .08s; }
+.cx-btn { flex: none; width: 38px; height: 38px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); }
+.cx-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.cx-pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 12px; border-radius: 999px; font: inherit; font-size: 11px; cursor: pointer; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); }
+.cx-primary { color: #fff; border-color: transparent; background: var(--cx-grad); }
+.cx-btn:disabled, .cx-pill:disabled { opacity: .55; cursor: default; }
+.cx-error { margin: 0; padding: 4px 10px 8px; text-align: center; font-size: 11px; color: #e0547f; }
+.cx-panel .cx-error { padding: 0; }
+@media (prefers-reduced-motion: reduce) { .cx-dot { animation: none; } .cx-live span, .cx-wave span { transition: none; } }
+
+/* Confirm dialog (drawn on top of the page, so it does not inherit the page's theme) */
+.cx-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(20, 5, 12, .55); backdrop-filter: blur(4px); }
+.cx-dialog { width: min(360px, 100%); display: grid; gap: 12px; padding: 22px; border-radius: 22px; color: var(--theme-text, #fff); background: var(--theme-surface, #23131c); border: 1px solid var(--theme-border, rgba(235, 209, 215, .13)); box-shadow: 0 20px 60px rgba(0, 0, 0, .35); }
+.cx-dialog h2 { margin: 0; font-family: var(--font-editorial); font-size: 18px; font-weight: 700; }
+.cx-dialog p { margin: 0; font-size: 13.5px; line-height: 1.55; opacity: .82; }
+.cx-dialog p.cx-dialog-error { opacity: 1; color: #e0547f; }
+.cx-dialog-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
+.cx-dialog .cx-pill { font-size: 13px; padding: 9px 16px; }
+
+/* Admin dashboard: always light, same palette as admin.css */
+html .cx-panel.cx-admin, html .cx-mic.cx-admin, html .cx-dialog.cx-admin { --cx-solid: #c4506e; --cx-grad: linear-gradient(135deg, #c96a85, #9b3556); }
+html .cx-mic.cx-admin { width: 42px; height: 42px; background: #fff; color: #7a1f3d; border-color: rgba(160, 60, 90, .14); opacity: 1; }
+html .cx-panel.cx-admin { color: #3a1a26; border: 0; border-top: 1px solid rgba(160, 60, 90, .14); border-radius: 0; background: transparent; box-shadow: none; padding: 12px; }
+html .cx-panel.cx-admin .cx-btn, html .cx-panel.cx-admin .cx-pill { color: #7a1f3d; border-color: rgba(160, 60, 90, .3); }
+html .cx-panel.cx-admin .cx-primary { color: #fff; border-color: transparent; }
+html .cx-panel.cx-admin .cx-pill { font-size: 13px; }
+html .cx-panel.cx-admin .cx-clock { font-size: 14px; }
+html .cx-error.cx-admin { margin: 0; padding: 10px 14px; text-align: left; font-size: 13px; color: #4a0f26; background: rgba(246, 195, 208, .6); border-radius: 14px; }
+html .cx-panel .cx-error.cx-admin { margin: 0; }
+html .cx-dialog.cx-admin { color: #3a1a26; background: #fff; border-color: rgba(160, 60, 90, .14); }
+html .cx-dialog.cx-admin h2 { color: #4a0f26; }
+html .cx-dialog.cx-admin .cx-pill { color: #7a1f3d; border-color: rgba(160, 60, 90, .3); }
+html .cx-dialog.cx-admin .cx-primary { color: #fff; border-color: transparent; }
+.adm-bubble .cx-time { font-size: 12px; }
+.adm-bubble .cx-note { min-width: min(240px, 56vw); }

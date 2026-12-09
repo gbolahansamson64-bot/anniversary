@@ -1,0 +1,298 @@
+
+.space-live-content {
+  display: grid;
+  gap: 26px;
+}
+
+.space-live-section {
+  display: grid;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.space-live-section > header {
+  text-align: center;
+  padding: 10px 12px 8px;
+}
+
+.space-live-section > header > span {
+  color: #d887a8;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .2em;
+}
+
+.space-live-section > header h3 {
+  margin: 7px 0 4px;
+  color: var(--text, #fff0f6);
+  font-family: Georgia, serif;
+  font-size: clamp(21px, 4vw, 27px);
+  font-weight: 500;
+}
+
+.space-live-section > header p {
+  margin: 0;
+  color: var(--muted, rgba(255,235,244,.65));
+  font-size: 12px;
+}
+
+.space-live-card {
+  overflow: hidden;
+  border: 1px solid rgba(238,145,181,.2);
+  border-radius: 18px;
+  background: linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,143,185,.045));
+  box-shadow: 0 10px 28px rgba(0,0,0,.09);
+}
+
+.space-live-card-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.space-live-heart {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: #f19abd;
+  background: rgba(244,142,180,.13);
+}
+
+.space-live-card-head > span:nth-child(2) {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  flex: 1;
+}
+
+.space-live-card-head small {
+  color: #e99cba;
+  font-size: 9px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.space-live-card-head strong {
+  color: var(--text, #fff0f6);
+  font-family: Georgia, serif;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.space-live-chevron {
+  color: #f19abd;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.space-live-body {
+  padding: 0 20px 20px 69px;
+  color: var(--text, #fff0f6);
+}
+
+.space-live-body p {
+  margin: 0 0 13px;
+  font-size: 14px;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.space-live-sign {
+  margin-top: 17px;
+  color: #ee9fbd;
+  font-family: Georgia, serif;
+  font-size: 15px;
+  font-style: italic;
+}
+
+/* Light mode: improve readability without changing dark mode. */
+:root[data-theme="light"] .space-live-card {
+  background: linear-gradient(145deg, #fffafd, #fff0f6);
+  border-color: rgba(190, 91, 139, .25);
+  box-shadow: 0 10px 28px rgba(190, 91, 139, .09);
+}
+
+:root[data-theme="light"] .space-live-section > header h3,
+:root[data-theme="light"] .space-live-card-head strong,
+:root[data-theme="light"] .space-live-body {
+  color: #4b1835;
+}
+
+:root[data-theme="light"] .space-live-body p {
+  color: #593448;
+}
+
+:root[data-theme="light"] .space-live-section > header p {
+  color: #80566d;
+}
+
+:root[data-theme="light"] .space-live-card-head small {
+  color: #a34470;
+}
+
+:root[data-theme="light"] .space-live-sign {
+  color: #a34470;
+}
+
+/* Love Letter heart reaction */
+.space-letter-heart-button {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 20px;
+  padding: 11px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid rgba(241, 154, 189, .34);
+  border-radius: 14px;
+  background: rgba(244, 142, 180, .10);
+  color: #f19abd;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background .2s ease,
+    border-color .2s ease,
+    color .2s ease,
+    transform .2s ease;
+}
+
+.space-letter-heart-button:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+.space-letter-heart-button.is-hearted {
+  background: linear-gradient(135deg, rgba(239, 111, 159, .22), rgba(244, 142, 180, .12));
+  border-color: rgba(241, 154, 189, .65);
+  color: #ff8db8;
+}
+
+.space-letter-heart-button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.space-letter-heart-button:focus-visible,
+.space-letter-reply-button:focus-visible {
+  outline: 2px solid #f19abd;
+  outline-offset: 3px;
+}
+
+.space-letter-reaction-error {
+  margin: 10px 0 0 !important;
+  color: #ff9bb8 !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+  text-align: center;
+}
+
+/* Light-mode reaction styling */
+:root[data-theme="light"] .space-letter-heart-button {
+  color: #b63d75;
+  background: rgba(220, 79, 145, .07);
+  border-color: rgba(190, 91, 139, .3);
+}
+
+:root[data-theme="light"] .space-letter-heart-button.is-hearted {
+  color: #c52d68;
+  background: linear-gradient(135deg, #ffe2ee, #fff0f6);
+  border-color: rgba(197, 45, 104, .42);
+}
+
+:root[data-theme="light"] .space-letter-reaction-error {
+  color: #c52d68 !important;
+}
+
+@media (max-width: 560px) {
+  .space-live-body {
+    padding: 0 16px 18px;
+  }
+
+  .space-live-card-head {
+    padding: 14px;
+  }
+}
+
+/* Love Letter reply button */
+.space-letter-reply-button {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 12px;
+  padding: 12px 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  border: 1px solid rgba(241, 154, 189, .35);
+  border-radius: 14px;
+
+  background: linear-gradient(
+    135deg,
+    rgba(241, 154, 189, .18),
+    rgba(244, 142, 180, .07)
+  );
+
+  color: #f3a4c2;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .025em;
+
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+
+  transition:
+    background .2s ease,
+    border-color .2s ease,
+    transform .2s ease,
+    box-shadow .2s ease;
+}
+
+.space-letter-reply-button:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(241, 154, 189, .27),
+    rgba(244, 142, 180, .13)
+  );
+  border-color: rgba(241, 154, 189, .6);
+  box-shadow: 0 5px 18px rgba(220, 105, 151, .12);
+}
+
+.space-letter-reply-button:active {
+  transform: scale(.98);
+}
+
+.space-letter-reply-button:focus-visible {
+  outline: 2px solid #f19abd;
+  outline-offset: 3px;
+}
+
+/* Light mode */
+:root[data-theme="light"] .space-letter-reply-button {
+  color: #a83e70;
+  background: linear-gradient(135deg, #ffe8f1, #fff5f9);
+  border-color: rgba(190, 91, 139, .3);
+}
+
+:root[data-theme="light"] .space-letter-reply-button:hover {
+  background: linear-gradient(135deg, #ffdeeb, #ffeff6);
+  border-color: rgba(190, 91, 139, .5);
+}

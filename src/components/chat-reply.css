@@ -1,0 +1,44 @@
+/* Reply to a message. Everything here uses currentColor, so it suits dark, light and the admin pages. */
+
+/* Row around a bubble: swipe on touch screens, Reply button for a mouse */
+.msg-row { position: relative; align-self: stretch; display: flex; align-items: center; gap: 6px; touch-action: pan-y; }
+.msg-row.is-mine { justify-content: flex-end; }
+.msg-slide { --swipe: 0; position: relative; display: flex; flex-direction: column; min-width: 0; max-width: 78%; will-change: transform; }
+.msg-slide > .bubble, .msg-slide > .adm-bubble { max-width: 100%; }
+.msg-swipe-hint { position: absolute; right: 100%; top: 50%; margin-right: 8px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; transform: translateY(-50%) scale(calc(.6 + var(--swipe) * .4)); opacity: var(--swipe); pointer-events: none; color: inherit; background: color-mix(in srgb, currentColor 14%, transparent); }
+
+.msg-reply-btn { flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; display: none; place-items: center; cursor: pointer; color: inherit; background: color-mix(in srgb, currentColor 10%, transparent); opacity: 0; transition: opacity .15s; }
+.msg-row.is-theirs .msg-reply-btn { order: 2; }
+.msg-reply-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .msg-reply-btn { display: grid; }
+  .msg-row:hover .msg-reply-btn, .msg-row:focus-within .msg-reply-btn { opacity: .75; }
+  .msg-row .msg-reply-btn:hover { opacity: 1; }
+}
+
+/* The quote inside a bubble */
+.rq { display: block; width: 100%; margin: 0 0 6px; padding: 6px 9px; border: 0; border-left: 3px solid color-mix(in srgb, currentColor 65%, transparent); border-radius: 8px; background: color-mix(in srgb, currentColor 13%, transparent); color: inherit; font: inherit; font-size: .92em; line-height: 1.35; text-align: left; white-space: normal; cursor: pointer; }
+.rq.is-gone { cursor: default; font-style: italic; opacity: .75; }
+.rq-name { display: block; margin-bottom: 1px; font-size: .9em; font-weight: 700; opacity: .9; }
+.rq-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; opacity: .85; }
+.rq-text svg { display: inline; vertical-align: -1px; }
+.rq:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Bar above the message box */
+.reply-bar { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; padding: 8px 8px 8px 10px; border-radius: 16px; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); background: color-mix(in srgb, currentColor 7%, transparent); }
+.reply-bar-line { flex: none; align-self: stretch; width: 3px; border-radius: 2px; background: #ff3d9a; }
+html[data-theme="light"] .reply-bar-line { background: #c56c8e; }
+.reply-bar-copy { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.reply-bar-copy strong { font-size: 11px; }
+.reply-bar-copy span { font-size: 11px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reply-bar-copy span svg { display: inline; vertical-align: -1px; }
+.reply-bar > button { flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: inherit; background: transparent; opacity: .7; }
+.reply-bar > button:hover, .reply-bar > button:focus-visible { opacity: 1; background: color-mix(in srgb, currentColor 12%, transparent); }
+
+/* Flash when you jump to the quoted message */
+@keyframes msg-flash { 0% { box-shadow: 0 0 0 0 rgba(255, 61, 154, .6); } 30% { box-shadow: 0 0 0 4px rgba(255, 61, 154, .45); } 100% { box-shadow: 0 0 0 0 rgba(255, 61, 154, 0); } }
+.msg-row.is-flash .msg-slide > * { animation: msg-flash 1.4s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .msg-slide { transition: none !important; }
+  .msg-row.is-flash .msg-slide > * { animation: none; outline: 2px solid rgba(255, 61, 154, .6); }
+}

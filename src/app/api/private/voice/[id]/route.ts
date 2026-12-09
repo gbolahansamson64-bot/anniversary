@@ -1,0 +1,5 @@
+import { type NextRequest, NextResponse } from "next/server";
+import { requirePrivate } from "@/lib/private-auth";
+import { isSupabaseConfigured, supabaseAdmin } from "@/lib/supabase";
+export const runtime="nodejs"; export const dynamic="force-dynamic";
+export async function GET(request:NextRequest,{params}:{params:Promise<{id:string}>}){const denied=requirePrivate(request);if(denied)return denied;if(!isSupabaseConfigured())return NextResponse.json({message:"Voice notes unavailable."},{status:503});const {id}=await params;const {data,error}=await supabaseAdmin().from("messages").select("audio_url,kind").eq("id",id).maybeSingle();if(error||!data||data.kind!=="voice"||!data.audio_url)return NextResponse.json({message:"Voice note not found."},{status:404});const upstream=await fetch(data.audio_url,{cache:"no-store"});if(!upstream.ok||!upstream.body)return NextResponse.json({message:"Voice note unavailable."},{status:502});return new Response(upstream.body,{headers:{"Content-Type":upstream.headers.get("content-type")||"audio/mpeg","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});}

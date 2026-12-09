@@ -1,0 +1,100 @@
+
+.cm-page { gap: 18px; }
+.cm-new { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.cm-notice,.cm-error { display:flex; align-items:center; gap:8px; margin:0; padding:11px 14px; border-radius:14px; font-size:13px; }
+.cm-notice { color:#326b50; background:#eaf6ee; border:1px solid #cfe8d7; }
+.cm-error { color:#a12f50; background:#fff0f3; border:1px solid #f2cbd5; }
+.cm-composer { max-width:760px; width:100%; }
+.cm-composer-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.cm-close { width:34px;height:34px;border:0;border-radius:50%;background:#f8edf1;color:#8e3b58;display:grid;place-items:center;cursor:pointer; }
+.cm-form-actions { display:flex; flex-wrap:wrap; gap:9px; }
+.cm-form-actions .ad-btn { display:inline-flex;align-items:center;justify-content:center;gap:7px; }
+.cm-publish { background:linear-gradient(135deg,#a44b68,#76263f); }
+.cm-helper { margin:0;color:var(--ad-muted);font-size:12px;line-height:1.55; }
+.cm-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; align-items:start; }
+.cm-empty { min-height:260px; grid-column:1/-1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:30px; text-align:center; }
+.cm-empty h2 { margin:2px 0 0;color:var(--ad-text);font-family:var(--ad-serif,Georgia,serif);font-size:21px; }
+.cm-empty p { max-width:420px;margin:0 0 8px;color:var(--ad-muted);font-size:13px;line-height:1.6; }
+.cm-empty .ad-btn { display:inline-flex;align-items:center;gap:7px; }
+.cm-item { padding:17px 18px; min-width:0; display:grid; gap:11px; }
+
+/* Keep letter and surprise content readable in both themes. */
+.cm-item h2 {
+  margin:0;
+  color:var(--ad-text, #30232a);
+  font-family:var(--ad-serif,Georgia,serif);
+  font-size:19px;
+  line-height:1.35;
+}
+
+.cm-preview {
+  margin:0;
+  color:var(--ad-deep, #49343d);
+  font-size:13px;
+  line-height:1.65;
+  white-space:pre-wrap;
+  display:-webkit-box;
+  line-clamp:4;
+  -webkit-line-clamp:4;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+}
+
+.cm-item-top,.cm-item-bottom { display:flex;align-items:center;justify-content:space-between;gap:10px; }
+.cm-status { display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.035em;text-transform:uppercase;background:#f3edf0;color:#785060; }
+.cm-status-scheduled { background:#fff3df;color:#8a6227; }
+.cm-status-published { background:#eaf4ec;color:#42704e; }
+.cm-status-cancelled { background:#f4e8e9;color:#96515b; }
+.cm-date { color:var(--ad-muted);font-size:11px;text-align:right; }
+.cm-view-state { display:flex;align-items:center;gap:5px;color:var(--ad-muted);font-size:10px;min-width:0; }
+
+/* Love Letter reaction status */
+.cm-reaction-state {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  width:fit-content;
+  max-width:100%;
+  padding:7px 10px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:650;
+}
+
+.cm-reaction-none {
+  color:var(--ad-muted);
+  background:var(--ad-soft, #f5f0f2);
+}
+
+.cm-reaction-hearted {
+  color:#a33d61;
+  background:#fff0f4;
+}
+
+.cm-reaction-unhearted {
+  color:#785967;
+  background:#f3edf0;
+}
+
+.cm-item-actions { display:flex;align-items:center;gap:11px;flex-wrap:wrap;justify-content:flex-end; }
+.cm-item-actions button { display:inline-flex;align-items:center;gap:4px;padding:4px 0;border:0;background:none;color:var(--ad-burgundy);font:inherit;font-size:11px;font-weight:650;cursor:pointer; }
+.cm-item-actions button:disabled { opacity:.5;cursor:wait; }
+.cm-item-actions .cm-danger { color:#a04454; }
+.cm-saving { display:flex;align-items:center;gap:7px;margin:0;color:var(--ad-muted);font-size:12px; }
+.cm-spin { animation:cm-spin 1s linear infinite; }
+@keyframes cm-spin { to { transform:rotate(360deg); } }
+
+@media(max-width:850px) {
+  .cm-list { grid-template-columns:1fr; }
+}
+
+@media(max-width:560px) {
+  .cm-page .ad-pagehead { align-items:flex-start;flex-wrap:wrap; }
+  .cm-new { width:100%;margin-left:0;justify-content:center; }
+  .cm-item-bottom { align-items:flex-start;flex-direction:column; }
+  .cm-item-actions { width:100%;justify-content:flex-start; }
+  .cm-item-top { align-items:flex-start;flex-direction:column; }
+  .cm-date { text-align:left; }
+  .cm-form-actions { display:grid;grid-template-columns:1fr; }
+}

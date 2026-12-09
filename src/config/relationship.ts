@@ -1,3 +1,4 @@
+
 /** Personalize these placeholders. This module is only imported by the server page. */
 export const relationship = {
   girlfriendName: "Tunmise❤️",
@@ -6,89 +7,7 @@ export const relationship = {
   greeting: "My Love, Tunmise❤️",
   anniversaryMessage: "Our fourth anniversary is December 15, 2026. Four years of love, laughter, and endless memories—and this is just the beginning... ∞",
   profileImage: "https://res.cloudinary.com/xy9gqdsv/image/upload/v1796741338/5905dab5-6bb7-44a3-b268-5e4bd877105f.jpg", // Cloudinary link to her photo. Leave blank to use her initial.
-  notes: [
-    {
-      title: "A little reminder", tag: "FOR ANY DAY", date: "Whenever you need it", icon: "sparkles",
-      summary: "You make ordinary days feel like something worth remembering.",
-      body: [
-        "You make ordinary days feel like something worth remembering. A day with no plans, a quiet evening, a message that says nothing special at all, somehow you turn all of it into something I want to hold on to. I hope you know how rare that is.",
-        "On the days you feel like you're not doing enough, or not being enough, I want you to pause and read this slowly: you are already someone's answered prayer. You are already someone's favorite notification, someone's calm, someone's reason to smile at his phone like a fool. That someone is me.",
-        "So whenever the day feels heavy or the world feels too loud, come back to this note. Let it remind you that you are deeply loved, and that I am so, so grateful for you.",
-      ],
-    },
-    {
-      title: "When you miss me", tag: "WHEN THE MILES FEEL LONG", date: "Open when you miss me", icon: "plane",
-      summary: "Distance is only geography. It has never once touched what we are.",
-      body: [
-        "I know there are evenings when the distance feels louder than usual, when you wish you could just reach over and find me there. Trust me, baby, I feel it too. Some nights I catch myself wanting to tell you something small, and the smallness of it is exactly why it hurts. I miss the ordinary parts of you.",
-        "But here is what I hold on to. Nigeria and Australia are two places on a map, and you and I are something the map has no way of measuring. Every mile between us is a mile I am willing to walk back, one day, in the direction of you.",
-        "So if you miss me today, close your eyes and imagine me sitting right beside you, being a little too loud, stealing your attention, making you laugh when you're trying to be serious. I'm there. I always am. And one day, I'll be there for real.",
-      ],
-    },
-    {
-      title: "When you doubt yourself", tag: "A GENTLE PUSH", date: "For the heavy days", icon: "sun",
-      summary: "The woman I see is stronger, brighter and more capable than the one your doubt describes.",
-      body: [
-        "If you're reading this on a day when your mind is being unkind to you, I want to interrupt it for a moment. Whatever it's saying, I want you to know it is not telling you the truth.",
-        "The woman I see is patient even when she's tired, strong even when she doesn't feel it, and capable of far more than she gives herself credit for. Every time you keep going, it makes me proud to be on your side.",
-        "You don't have to be perfect to be worthy of your dreams. You only have to keep taking the next small step, and I'll be cheering from wherever I am, loudly, embarrassingly, and without ever getting tired. You've got this, my love. And if you ever don't, you've got me.",
-      ],
-    },
-    {
-      title: "Your laughter", tag: "THE SOUND I LOVE MOST", date: "Just because", icon: "smile",
-      summary: "Of all the beautiful things about you, your laughter is the one that undoes me.",
-      body: [
-        "Of everything I love about you, and the list is embarrassingly long, I think your laughter might be the one that undoes me completely. There's a way your whole face joins in. There's a way everything feels lighter afterwards.",
-        "I love your dramatic moments too, by the way 😂. The expressions, the commentary, the way you tell a story like it deserves its own cinema release. I notice all of it. I notice more than you think.",
-        "If I could do one thing for the rest of my life, it would be to keep giving you reasons to laugh like that. Never stop, baby. The world is better when you don't.",
-      ],
-    },
-    {
-      title: "My favorite place", tag: "ALWAYS", date: "Always", icon: "home",
-      summary: "Home is less a place and more the feeling I get when I am with you.",
-      body: [
-        "Home is less a place and more the feeling I get when I am with you.",
-        "I've been to enough places and met enough people to know that comfort like this is not common. With you, I don't have to perform or pretend. I can be tired, silly, serious, unfinished, and still be completely welcome.",
-        "That's why, when I imagine our future, I don't picture grand things first. I picture a front door, the sound of your voice from the next room, a kitchen where something is burning because we were too busy laughing. That's the dream. That's home. That's you.",
-      ],
-    },
-    {
-      title: "Goodnight, my love", tag: "BEFORE YOU SLEEP", date: "Every night", icon: "moon",
-      summary: "Rest now. Whatever today was, it's over, and you did enough.",
-      body: [
-        "Whatever today was, the good parts, the tiring parts, the parts you wish you could redo, it's finished now. You did enough. You always do more than you realise.",
-        "Let your shoulders drop. Let your thoughts slow down. Let yourself be held, even if only by the thought of me thinking about you right now, because I promise I am.",
-        "Sleep well, my darling. Dream something beautiful, preferably something with me in it. And when you wake up, remember that the first thing I'll want to know is how you are, and the second is how I can make your day lighter. Goodnight, my love. ❤️",
-      ],
-    },
-    {
-      title: "What loving you has taught me", tag: "FOUR YEARS IN", date: "December 15, 2026", icon: "book",
-      summary: "Four years in, I'm still learning, and you are my favorite lesson.",
-      body: [
-        "Loving you has taught me that love isn't only the butterflies, as wonderful as they are. It's the quieter things: listening before replying, choosing understanding over pride, and showing up on the days it would be easier not to.",
-        "It has taught me patience. It has taught me to say sorry sooner and mean it more. It has taught me that being far apart can either wear two people down or teach them to communicate better than people who live next door, and I'm so glad we chose the second one.",
-        "I'm still growing, and I won't pretend I have everything figured out. But I promise to keep learning you, to keep becoming a better partner, and to keep choosing us, every single day, for as long as I'm given.",
-      ],
-    },
-    {
-      title: "My prayer for you", tag: "A QUIET PRAYER", date: "Said often, written here", icon: "prayer",
-      summary: "May everything your hands touch be blessed, and may joy find you daily.",
-      body: [
-        "There are things I say to God about you that I don't always say out loud, so I'm writing a few of them here.",
-        "I pray that He keeps you safe in every place you go and every season you walk through. I pray that your health is strong, your mind is at peace, and your heart is protected from anything that would dim your light.",
-        "I pray that everything your hands touch prospers, that doors open before you that you didn't even knock on, and that you are surrounded by people who deserve you. And I pray that He keeps guiding us, so that whatever lies ahead, we face it together, grateful and unafraid.",
-      ],
-    },
-    {
-      title: "For our next chapter", tag: "TO BE CONTINUED…", date: "To be continued…", icon: "gem",
-      summary: "Whatever comes next, I want to discover it beside you.",
-      body: [
-        "Whatever comes next, I want to discover it beside you. More memories, more laughter, more us.",
-        "I think about the day the distance finally becomes a story we tell: the airport hug that lasts too long, the first breakfast, the first argument over something ridiculous, the first of many ordinary mornings that will feel like a gift.",
-        "I think about the bigger days too, the ones I'm already praying toward. A day when I get to call you my wife, and yes, I've already pictured the gown 😂. Until then, I'll keep loving you the only way I know how: patiently, faithfully, and with my whole heart.",
-      ],
-    },
-  ],
+
   journey: [
     {
       id: "year-1", label: "Year 1", range: "Dec 2022 – Dec 2023", title: "Where it all began",
@@ -196,5 +115,12 @@ export const relationship = {
       ],
     },
   ],
-  futureDreams: ["The day the distance becomes a story we tell", "More slow mornings together", "A little trip somewhere new", "A home filled with our favorite things", "Growing old and still making you laugh"],
+
+  futureDreams: [
+    "The day the distance becomes a story we tell",
+    "More slow mornings together",
+    "A little trip somewhere new",
+    "A home filled with our favorite things",
+    "Growing old and still making you laugh"
+  ],
 } as const;

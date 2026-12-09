@@ -1,0 +1,116 @@
+
+/* Messages section (Stage 5). Uses the same colour tokens as admin.css. */
+a.ad-btn { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.adm-latest-body { font-size: 15px; line-height: 1.55; color: var(--ad-deep); white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+.adm-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: start; }
+.adm-inbox { display: flex; flex-direction: column; min-height: 320px; max-height: min(640px, 72dvh); overflow: hidden; }
+.adm-inbox-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--ad-line); font-size: 13px; color: var(--ad-muted); }
+.adm-inbox-head button { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--ad-burgundy); cursor: pointer; }
+.adm-rows { flex: 1; overflow-y: auto; display: grid; align-content: start; gap: 8px; padding: 12px; }
+.adm-row { display: grid; gap: 6px; text-align: left; width: 100%; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--ad-line); background: var(--ad-inset); color: var(--ad-text); font: inherit; cursor: pointer; transition: transform .15s, box-shadow .15s, border-color .15s; }
+.adm-row:hover { transform: translateY(-1px); box-shadow: var(--ad-shadow); }
+.adm-row.is-focus { border-color: var(--ad-rose); box-shadow: 0 0 0 2px rgba(196, 80, 110, .18); }
+.adm-row-top { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ad-muted); }
+.adm-row-top strong { color: var(--ad-deep); font-size: 13.5px; font-weight: 700; }
+.adm-row-top time { margin-left: auto; white-space: nowrap; }
+.adm-unread-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ad-rose); flex: none; }
+.adm-row-body { font-size: 14px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.adm-row.is-unread .adm-row-body { font-weight: 600; color: var(--ad-deep); }
+.adm-state { min-height: 240px; display: grid; place-items: center; text-align: center; gap: 10px; padding: 28px; }
+.adm-state h2 { font-size: 20px; }
+.adm-state p { color: var(--ad-muted); font-size: 14px; line-height: 1.55; max-width: 320px; }
+.adm-loading { animation: adm-pulse 1.4s ease-in-out infinite; }
+@keyframes adm-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+.adm-thread { display: flex; flex-direction: column; height: min(640px, 72dvh); min-height: 360px; overflow: hidden; }
+.adm-thread-head { padding: 14px 18px; border-bottom: 1px solid var(--ad-line); display: flex; align-items: center; gap: 10px; }
+.adm-thread-head strong { font-family: var(--font-editorial); font-size: 17px; color: var(--ad-deep); }
+.adm-thread-head span { font-size: 12.5px; color: var(--ad-muted); margin-left: auto; }
+.adm-thread-body { position: relative; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 18px; }
+.adm-day { align-self: center; margin: 8px 0 2px; padding: 3px 12px; border-radius: 999px; font-size: 11.5px; color: var(--ad-muted); background: rgba(255, 255, 255, .6); }
+.adm-bubble { max-width: 82%; padding: 10px 14px; border-radius: 18px; font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; scroll-margin: 60px; }
+.adm-bubble small { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 11px; opacity: .72; white-space: normal; }
+.adm-her { align-self: flex-start; border-bottom-left-radius: 6px; background: #fff; border: 1px solid var(--ad-line); color: var(--ad-text); }
+.adm-me { align-self: flex-end; border-bottom-right-radius: 6px; color: #fff; background: linear-gradient(135deg, #c96a85, #9b3556); }
+.adm-me small { justify-content: flex-end; }
+.adm-her.is-focus { box-shadow: 0 0 0 2px rgba(196, 80, 110, .35); }
+.adm-new { font-weight: 700; color: var(--ad-rose); }
+.adm-error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; font-size: 13px; color: var(--ad-deep); background: rgba(246, 195, 208, .6); }
+.adm-error button { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; text-decoration: underline; color: var(--ad-burgundy); cursor: pointer; }
+.adm-thread .ad-reply { align-items: center; }
+.adm-thread .adm-error { margin: 0 12px 4px; }
+.adm-count { min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px; border-radius: 999px; display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff; background: var(--ad-rose); }
+.ad-tab.is-active .adm-count { background: #fff; color: var(--ad-burgundy); }
+
+.adm-thread-head { flex-wrap: wrap; }
+.adm-thread-head span { margin-left: auto; }
+.adm-clear { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ad-burgundy); background: transparent; border: 1px solid var(--ad-burgundy); cursor: pointer; }
+.adm-clear:disabled { opacity: .45; cursor: default; }
+.adm-voice-icon { display: inline; vertical-align: -2px; margin-right: 4px; }
+.adm-cleared { align-self: stretch; display: grid; gap: 2px; justify-items: center; margin: 10px 0 4px; padding: 8px 12px; text-align: center; font-size: 12px; font-weight: 600; color: var(--ad-burgundy); border-top: 1px dashed var(--ad-rose); border-bottom: 1px dashed var(--ad-rose); background: rgba(246, 195, 208, .35); }
+.adm-cleared small { font-weight: 400; font-size: 11.5px; color: var(--ad-muted); }
+
+/* Love Letter reply context */
+.adm-letter-context {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 9px;
+  border: 1px solid rgba(196, 80, 110, .22);
+  border-radius: 10px;
+  color: var(--ad-burgundy);
+  background: rgba(246, 195, 208, .22);
+  font-size: 11.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.adm-letter-context svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.adm-letter-context strong {
+  font-weight: 700;
+}
+
+.adm-row .adm-letter-context {
+  margin-top: 1px;
+}
+
+.adm-bubble .adm-letter-context {
+  margin-bottom: 7px;
+}
+
+.adm-me .adm-letter-context {
+  color: #fff;
+  border-color: rgba(255, 255, 255, .28);
+  background: rgba(255, 255, 255, .13);
+}
+
+@media (max-width: 1000px) {
+  .adm-grid { grid-template-columns: 1fr; }
+  .adm-inbox { max-height: 420px; }
+  .adm-thread { height: min(560px, 75dvh); }
+}
+
+/* Reply to a message (see chat-reply.css) */
+.adm-thread-body .msg-slide { max-width: 82%; }
+.adm-thread-body .msg-reply-btn { color: var(--ad-burgundy); }
+.adm-replybar { padding: 8px 12px 0; color: var(--ad-text); }
+.adm-replybar .reply-bar { margin: 0; }
+.adm-replybar .reply-bar-line { background: var(--ad-rose); }
+.adm-thread-body .rq { font-size: 13px; }
+
+@media (max-width: 600px) {
+  .adm-letter-context {
+    font-size: 11px;
+  }
+
+  .adm-thread-body {
+    padding: 12px;
+  }
+}
