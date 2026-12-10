@@ -8,28 +8,36 @@ import { resolveReplyTo } from "@/lib/reply";
 import { isSupabaseConfigured, supabaseAdmin } from "@/lib/supabase";
 import { parseVoicePayload } from "@/lib/voice";
 
-/** HER side of the chat. Every handler checks her PIN session on the server first. */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const unavailable = () => NextResponse.json({ message: "Our chat is resting for a moment. Please try again soon 💗" }, { status: 503 });
-const failed = () => NextResponse.json({ message: "Something went wrong. Please try again." }, { status: 500 });
+const unavailable = () =>
+  NextResponse.json(
+    { message: "Our chat is resting for a moment. Please try again soon ❤️" },
+    { status: 503 }
+  );
+
+const failed = () =>
+  NextResponse.json(
+    { message: "Something went wrong. Please try again." },
+    { status: 500 }
+  );
 
 const isUuid = (value: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 
-/**
- * The conversation, oldest first (the latest 300 messages).
- * Anything she (or you) cleared for her is left out: only messages newer than her "cleared at" moment are returned.
- * The messages themselves are never deleted.
- */
+/** Load the latest 300 visible messages, oldest first. */
 export async function GET(request: NextRequest) {
   const denied = requirePrivate(request);
   if (denied) return denied;
   if (!isSupabaseConfigured()) return unavailable();
 
   const db = supabaseAdmin();
-  const visibility = await db.from("chat_visibility").select("cleared_at").eq("viewer", "her").maybeSingle();
+  const visibility = await db
+    .from("chat_visibility")
+    .select("cleared_at")
+    .eq("viewer", "her")
+    .maybeSingle();
 
   if (visibility.error) {
     console.error("[chat] visibility failed:", visibility.error.message);
@@ -42,7 +50,9 @@ export async function GET(request: NextRequest) {
     query = query.gt("created_at", visibility.data.cleared_at);
   }
 
-  const { data, error } = await query.order("created_at", { ascending: false }).limit(300);
+  const { data, error } = await query
+    .order("created_at", { ascending: false })
+    .limit(300);
 
   if (error) {
     console.error("[chat] load failed:", error.message);
@@ -50,11 +60,13 @@ export async function GET(request: NextRequest) {
   }
 
   const messages = (data ?? []).reverse();
-  const letterIds = [...new Set(
-    messages
-      .map((message) => message.reply_to_letter_id)
-      .filter((id): id is string => typeof id === "string" && isUuid(id))
-  )];
+  const letterIds = [
+    ...new Set(
+      messages
+        .map((message) => message.reply_to_letter_id)
+        .filter((id): id is string => typeof id === "string" && isUuid(id))
+    ),
+  ];
 
   let letterTitles = new Map<string, string>();
 
@@ -90,7 +102,7 @@ export async function GET(request: NextRequest) {
   });
 }
 
-/** She sends a message or a voice note. It can optionally reference a Love Letter. */
+/** She sends a message or voice note, optionally replying to a Love Letter. */
 export async function POST(request: NextRequest) {
   if (!hasSameOrigin(request)) {
     return NextResponse.json({ message: "Request blocked." }, { status: 403 });
@@ -100,54 +112,72 @@ export async function POST(request: NextRequest) {
   if (denied) return denied;
   if (!isSupabaseConfigured()) return unavailable();
 
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const clientIp = forwarded || request.headers.get("x-real-ip") || "unknown";
+  const forwarded = request.headers
+    .get("x-forwarded-for")
+    ?.split(",")[0]
+    ?.trim();
+
+  const clientIp =
+    forwarded || request.headers.get("x-real-ip") || "unknown";
 
   try {
     if (await isRateLimited(`our-space:chat:${clientIp}`, 60_000, 20)) {
-      return NextResponse.json({ message: "Slow down a little, my love. Try again in a minute 💗" }, { status: 429 });
+      return NextResponse.json(
+        { message: "Slow down a little, my love. Try again in a minute ❤️" },
+        { status: 429 }
+      );
     }
   } catch {
-    return NextResponse.json({ message: "Please try again in a moment." }, { status: 503 });
+    return NextResponse.json(
+      { message: "Please try again in a moment." },
+      { status: 503 }
+    );
   }
 
   let payload: Record<string, unknown>;
 
   try {
     const parsed: unknown = await request.json();
+
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       throw new Error("not-an-object");
     }
+
     payload = parsed as Record<string, unknown>;
   } catch {
-    return NextResponse.json({ message: "Write something first." }, { status: 400 });
+    return NextResponse.json(
+      { message: "Write something first." },
+      { status: 400 }
+    );
   }
 
   let row: Record<string, unknown>;
-  let title = "She sent you a message";
+  let title = "Tunmise ❤️ sent you a message";
   let replyLetterTitle: string | null = null;
 
   if (payload.kind === "voice") {
     const voice = parseVoicePayload(payload, "her");
+
     if ("error" in voice) {
       return NextResponse.json({ message: voice.error }, { status: 400 });
     }
 
     row = voice.row;
-    title = "She sent you a voice note";
+    title = "Tunmise ❤️ sent you a voice note";
   } else {
     const text = typeof payload.body === "string" ? payload.body.trim() : "";
 
     if (!text || text.length > MESSAGE_MAX) {
-      return NextResponse.json({ message: `Messages can be 1 to ${MESSAGE_MAX} characters.` }, { status: 400 });
+      return NextResponse.json(
+        { message: `Messages can be 1 to ${MESSAGE_MAX} characters.` },
+        { status: 400 }
+      );
     }
 
     row = { sender: "her", body: text };
   }
 
   const db = supabaseAdmin();
-
-  // Preserve the existing reply-to-message feature.
   const reply = await resolveReplyTo(db, payload);
 
   if ("error" in reply) {
@@ -156,12 +186,14 @@ export async function POST(request: NextRequest) {
 
   if (reply.id) row.reply_to_id = reply.id;
 
-  // Link this message to a specific published Love Letter.
   const letterId = payload.reply_to_letter_id;
 
   if (letterId !== undefined && letterId !== null) {
     if (typeof letterId !== "string" || !isUuid(letterId)) {
-      return NextResponse.json({ message: "That Love Letter reference is invalid." }, { status: 400 });
+      return NextResponse.json(
+        { message: "That Love Letter reference is invalid." },
+        { status: 400 }
+      );
     }
 
     const now = new Date().toISOString();
@@ -174,17 +206,23 @@ export async function POST(request: NextRequest) {
       .maybeSingle();
 
     if (letterError) {
-      console.error("[chat] Love Letter validation failed:", letterError.message);
+      console.error(
+        "[chat] Love Letter validation failed:",
+        letterError.message
+      );
       return failed();
     }
 
     if (!letter) {
-      return NextResponse.json({ message: "This Love Letter is not available to reply to." }, { status: 400 });
+      return NextResponse.json(
+        { message: "This Love Letter is not available to reply to." },
+        { status: 400 }
+      );
     }
 
     row.reply_to_letter_id = letter.id;
     replyLetterTitle = letter.title;
-    title = "She replied to a Love Letter";
+    title = "Tunmise ❤️ replied to a Love Letter";
   }
 
   const { data, error } = await db
@@ -198,7 +236,6 @@ export async function POST(request: NextRequest) {
     return failed();
   }
 
-  // The message is already saved. A failed notification must not make her think it was not sent.
   const note = await db.from("notifications").insert({
     type: "message",
     title,
@@ -210,20 +247,23 @@ export async function POST(request: NextRequest) {
     console.error("[chat] notification failed:", note.error.message);
   }
 
-  return NextResponse.json({
-    message: {
-      ...data,
-      ...(replyLetterTitle
-        ? { reply_to_letter_title: replyLetterTitle }
-        : {}),
-      ...(data.kind === "voice"
-        ? { audio_url: `/api/private/voice/${data.id}` }
-        : {}),
+  return NextResponse.json(
+    {
+      message: {
+        ...data,
+        ...(replyLetterTitle
+          ? { reply_to_letter_title: replyLetterTitle }
+          : {}),
+        ...(data.kind === "voice"
+          ? { audio_url: `/api/private/voice/${data.id}` }
+          : {}),
+      },
     },
-  }, { status: 201 });
+    { status: 201 }
+  );
 }
 
-/** She has seen your replies: mark them as read. */
+/** Mark admin replies as read when she has seen them. */
 export async function PATCH(request: NextRequest) {
   if (!hasSameOrigin(request)) {
     return NextResponse.json({ message: "Request blocked." }, { status: 403 });

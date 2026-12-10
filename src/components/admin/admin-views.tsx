@@ -28,6 +28,7 @@ import {
 import ContentManager from "@/components/admin/content-manager";
 import QuestionManager from "@/components/admin/question-manager";
 import BucketListManager from "@/components/admin/bucket-list-manager";
+import NotificationsManager from "@/components/admin/notifications-manager";
 import "./admin-messages.css";
 
 type Icon = ComponentType<{
@@ -613,6 +614,11 @@ export function SectionView({ slug }: { slug: Slug }) {
     return <BucketListManager />;
   }
 
+  // Stage 8: Notifications manager.
+  if (slug === "notifications") {
+    return <NotificationsManager />;
+  }
+
   return (
     <div className="ad-page">
       <header className="ad-pagehead">
@@ -624,16 +630,6 @@ export function SectionView({ slug }: { slug: Slug }) {
           <h1>{config.title}</h1>
           <p>{config.intro}</p>
         </div>
-
-        {slug === "notifications" && (
-          <button
-            type="button"
-            className="ad-btn ad-btn-ghost"
-            disabled
-          >
-            Mark all as read
-          </button>
-        )}
       </header>
 
       <div

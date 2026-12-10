@@ -116,6 +116,7 @@ export async function PATCH(request: NextRequest) {
   try {
     const db = supabaseAdmin();
     const id = payload.id.trim();
+    const completed = payload.completed;
 
     const { data: existing, error: lookupError } = await db
       .from("bucket_items")
@@ -131,15 +132,13 @@ export async function PATCH(request: NextRequest) {
     if (!existing) {
       return noStore(
         NextResponse.json(
-          { message: "Activity not found." },
+          { message: "This bucket-list activity could not be found." },
           { status: 404 }
         )
       );
     }
 
-    const completed = payload.completed;
-
-    const updates: Record<string, unknown> = {
+    const updates = {
       completed,
       completed_at: completed ? new Date().toISOString() : null,
       completed_by: completed ? "her" : null,
@@ -162,21 +161,19 @@ export async function PATCH(request: NextRequest) {
       return failed();
     }
 
-    // Only create a notification when she changes an incomplete item to complete.
+    // Notify the admin only when she completes an activity for the first time.
     if (completed && !existing.completed) {
-      const { error: notificationError } = await db
-        .from("notifications")
-        .insert({
-          type: "bucket_completed",
-          title: "She completed a bucket-list activity",
-          ref_table: "bucket_items",
-          ref_id: id,
-        });
+      const notification = await db.from("notifications").insert({
+        type: "bucket_completed",
+        title: "Tunmise ❤️ completed a bucket-list activity",
+        ref_table: "bucket_items",
+        ref_id: id,
+      });
 
-      if (notificationError) {
+      if (notification.error) {
         console.error(
-          "[private bucket list] notification creation failed:",
-          notificationError.message
+          "[private bucket list] notification failed:",
+          notification.error.message
         );
       }
     }

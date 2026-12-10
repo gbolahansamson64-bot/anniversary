@@ -229,7 +229,7 @@ export async function POST(request: NextRequest) {
       .from("notifications")
       .insert({
         type: "answer",
-        title: "She answered a question",
+        title: "Tunmise ❤️ answered a question",
         ref_table: "questions",
         ref_id: questionId,
       });
