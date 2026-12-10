@@ -25,6 +25,7 @@ export type Memory = {
 
 export const memories: readonly Memory[] = [
   { id: 1, type: "video", src: "https://res.cloudinary.com/xy9gqdsv/video/upload/v1796721490/WhatsApp_Video_2026-12-08_at_10.17.22_AM.mp4", caption: "Third Anniversary❤️", date: "12/15/2025" },
+  { id: 57, type: "video", src: "https://res.cloudinary.com/xy9gqdsv/video/upload/v1796904088/WhatsApp_Video_2026-12-10_at_1.01.13_PM.mp4", caption: "❤️❤️❤️", date: "" },
   { id: 2, type: "image", src: "https://res.cloudinary.com/xy9gqdsv/image/upload/v1796721284/e9822322-b306-4c52-bf4d-d675aac17b65.jpg", caption: "15 years❤️", date: "07/27/2023" },
   { id: 3, type: "video", src: "https://res.cloudinary.com/xy9gqdsv/video/upload/v1796721278/WhatsApp_Video_2026-12-07_at_8.49.44_PM.mp4", caption: "Awnnnn❤️", date: "" },
   { id: 4, type: "image", src: "https://res.cloudinary.com/xy9gqdsv/image/upload/v1796721270/6ab0a5d0-3233-45f1-acd6-a4a5e096300b.jpg", caption: "My favorite view ❤️", date: "" },
