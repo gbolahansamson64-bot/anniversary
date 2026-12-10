@@ -141,13 +141,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Record only the first successful opening.
+    // Only the request that successfully records the first opening
+    // creates a notification. This also prevents duplicate notifications.
     if (!surprise.viewed_at) {
-      const { error: updateError } = await db
+      const { data: updatedSurprise, error: updateError } = await db
         .from("surprises")
         .update({ viewed_at: now })
         .eq("id", surprise.id)
-        .is("viewed_at", null);
+        .is("viewed_at", null)
+        .select("id")
+        .maybeSingle();
 
       if (updateError) {
         console.error(
@@ -155,6 +158,25 @@ export async function POST(request: NextRequest) {
           updateError.message
         );
         return failed();
+      }
+
+      if (updatedSurprise) {
+        const { error: notificationError } = await db
+          .from("notifications")
+          .insert({
+            type: "surprise_viewed",
+            title: "Tunmise ❤️ opened a Daily Surprise",
+            ref_table: "surprises",
+            ref_id: surprise.id,
+          });
+
+        // Notification failure should not undo a successfully recorded view.
+        if (notificationError) {
+          console.error(
+            "[private surprises] notification creation failed:",
+            notificationError.message
+          );
+        }
       }
     }
 

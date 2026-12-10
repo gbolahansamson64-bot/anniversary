@@ -25,6 +25,7 @@ import {
   unreadCount,
   useAdminMessages,
 } from "./messages-data";
+import { useAdminNotifications } from "./notifications-data";
 import ContentManager from "@/components/admin/content-manager";
 import QuestionManager from "@/components/admin/question-manager";
 import BucketListManager from "@/components/admin/bucket-list-manager";
@@ -138,7 +139,7 @@ const CONFIG: Record<Slug, SectionConfig> = {
           name: "message",
           label: "Message",
           kind: "textarea",
-          placeholder: "Write something she will smile at…",
+          placeholder: "Write something she will smile atâ€¦",
         },
         {
           name: "when",
@@ -171,7 +172,7 @@ const CONFIG: Record<Slug, SectionConfig> = {
           name: "body",
           label: "Letter",
           kind: "textarea",
-          placeholder: "My love…",
+          placeholder: "My loveâ€¦",
         },
         {
           name: "when",
@@ -321,6 +322,21 @@ function greeting(hour: number) {
   return "Good evening";
 }
 
+function formatActivityStamp(value: string) {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Time unavailable";
+  }
+
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
 export function OverviewView() {
   const [hello, setHello] = useState("Hello");
 
@@ -329,6 +345,12 @@ export function OverviewView() {
   }, []);
 
   const { messages, error } = useAdminMessages(15000);
+
+  const {
+    notifications,
+    loading: notificationsLoading,
+    error: notificationsError,
+  } = useAdminNotifications(8000);
 
   const counts = {
     unread: messages ? unreadCount(messages) : null,
@@ -378,6 +400,20 @@ export function OverviewView() {
   }, []);
 
   const now = new Date();
+  const startOfToday = new Date(now);
+  startOfToday.setHours(0, 0, 0, 0);
+
+  const interactionsToday = notifications.filter((notification) => {
+    const timestamp = Date.parse(notification.created_at);
+
+    return (
+      Number.isFinite(timestamp) &&
+      timestamp >= startOfToday.getTime() &&
+      timestamp <= now.getTime()
+    );
+  }).length;
+
+  const recentActivity = notifications.slice(0, 5);
 
   const upcomingSurprises =
     surpriseItems?.filter(
@@ -417,7 +453,11 @@ export function OverviewView() {
               ? surpriseItems === null
                 ? null
                 : upcomingSurprises.length
-              : null;
+              : label === "Interactions Today"
+                ? notificationsLoading || notificationsError
+                  ? null
+                  : interactionsToday
+                : null;
 
           return (
             <article key={label} className="ad-card ad-tile">
@@ -441,9 +481,11 @@ export function OverviewView() {
                 View <ArrowRight size={14} aria-hidden />
               </Link>
 
-              {!metric && label !== "Upcoming Surprises" && (
-                <span className="ad-chip">Live in Stage {stage}</span>
-              )}
+              {!metric &&
+                label !== "Upcoming Surprises" &&
+                label !== "Interactions Today" && (
+                  <span className="ad-chip">Live in Stage {stage}</span>
+                )}
             </article>
           );
         })}
@@ -570,14 +612,48 @@ export function OverviewView() {
             </Link>
           </div>
 
-          <div className="ad-activity-empty">
-            <span className="ad-dot" aria-hidden />
-            <p className="ad-muted">
-              Her messages, answers and everything she opens will be
-              listed here.
-            </p>
-            <span className="ad-chip">Connects in Stage 8</span>
-          </div>
+          {notificationsLoading ? (
+            <div className="ad-activity-empty">
+              <p className="ad-muted">Loading recent activity…</p>
+            </div>
+          ) : notificationsError ? (
+            <div className="ad-activity-empty">
+              <p className="ad-muted">
+                Couldn’t load recent activity right now.
+              </p>
+            </div>
+          ) : recentActivity.length > 0 ? (
+            <div className="ad-activity-list">
+              {recentActivity.map((notification) => (
+                <div
+                  className="ad-activity-item"
+                  key={notification.id}
+                >
+                  <span
+                    className={`ad-activity-dot${
+                      notification.read_at ? "" : " is-unread"
+                    }`}
+                    aria-hidden
+                  />
+
+                  <div className="ad-activity-content">
+                    <p>{notification.title}</p>
+                    <time dateTime={notification.created_at}>
+                      {formatActivityStamp(notification.created_at)}
+                    </time>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="ad-activity-empty">
+              <span className="ad-dot" aria-hidden />
+              <p className="ad-muted">
+                Her messages, answers and everything she opens will be
+                listed here.
+              </p>
+            </div>
+          )}
         </section>
       </div>
 
@@ -590,7 +666,7 @@ export function OverviewView() {
   );
 }
 
-/* ───────────────────────── Section pages ───────────────────────── */
+/* ─────────────────────── Section pages ─────────────────────── */
 
 export function SectionView({ slug }: { slug: Slug }) {
   const config = CONFIG[slug];

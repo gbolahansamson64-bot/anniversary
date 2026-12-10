@@ -186,13 +186,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Record only the first successful opening.
+    // Only the request that successfully records the first opening
+    // creates a notification. This also prevents duplicate notifications.
     if (!letter.opened_at) {
-      const { error: updateError } = await db
+      const { data: updatedLetter, error: updateError } = await db
         .from("letters")
         .update({ opened_at: new Date().toISOString() })
         .eq("id", letter.id)
-        .is("opened_at", null);
+        .is("opened_at", null)
+        .select("id")
+        .maybeSingle();
 
       if (updateError) {
         console.error(
@@ -200,6 +203,25 @@ export async function POST(request: NextRequest) {
           updateError.message
         );
         return noStore(failed());
+      }
+
+      if (updatedLetter) {
+        const { error: notificationError } = await db
+          .from("notifications")
+          .insert({
+            type: "letter_opened",
+            title: "Tunmise ❤️ opened a Love Letter",
+            ref_table: "letters",
+            ref_id: letter.id,
+          });
+
+        // Notification failure should not undo a successfully recorded opening.
+        if (notificationError) {
+          console.error(
+            "[private letters] notification creation failed:",
+            notificationError.message
+          );
+        }
       }
     }
 
