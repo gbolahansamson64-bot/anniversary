@@ -71,7 +71,7 @@
   .ad-root .adm-page.is-chat > :is(.ad-pagehead, .ad-tabs), .ad-root .adm-page.is-chat .adm-inbox, .ad-root .adm-page.is-inbox .adm-thread { display: none; }
 
   .ad-root .adm-page.is-chat .adm-thread { position: fixed; z-index: 18; top: 0; left: 0; right: 0; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); height: auto; min-height: 0; border: 0; border-radius: 0; box-shadow: none; background: #fff3f5; backdrop-filter: none; }
-  .ad-root:has(.adm-thread input:focus) .adm-page.is-chat .adm-thread { bottom: 0; }
+  .ad-root:has(.adm-thread :is(input, textarea):focus) .adm-page.is-chat .adm-thread { bottom: 0; }
   .ad-root .adm-thread-head { flex-wrap: nowrap; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px; background: #fff; }
   .ad-root .adm-open-inbox { position: relative; display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; color: var(--ad-burgundy); background: #fbe3ea; cursor: pointer; }
   .ad-root .adm-open-inbox i { position: absolute; top: -3px; right: -3px; min-width: 18px; padding: 0 4px; border-radius: 99px; font: 700 11px/18px sans-serif; color: #fff; background: var(--ad-rose); }

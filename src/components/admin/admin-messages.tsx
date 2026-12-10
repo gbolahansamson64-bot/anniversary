@@ -42,7 +42,7 @@ export default function MessagesView({ herName }: { herName: string }) {
   const [mobileView, setMobileView] = useState<"chat" | "inbox">("chat");
   const body = useRef<HTMLDivElement>(null);
   const thread = useRef<HTMLElement>(null);
-  const field = useRef<HTMLInputElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
 
   const list = useMemo(() => messages ?? [], [messages]);
   const hers = useMemo(() => fromHer(list), [list]);
@@ -238,7 +238,8 @@ export default function MessagesView({ herName }: { herName: string }) {
           <VoiceRecorder signUrl="/api/admin/voice/sign" messageUrl="/api/admin/messages" tone="admin" replyToId={replyingTo?.id ?? null} onSaved={(saved) => { addSaved(saved); setReplyingTo(null); setFocusId(null); if (unread > 0) void markRead(); }}>
             {(mic) => (
               <form className="ad-reply" onSubmit={send}>
-                <input ref={field} type="text" value={draft} maxLength={MESSAGE_MAX} onChange={(event) => setDraft(event.target.value)} placeholder="Write a reply…" aria-label="Reply" onKeyDown={(event) => { if (event.key === "Escape" && replyingTo) setReplyingTo(null); }} />
+                {/* A one-line textarea (not an input), so Chrome does not show its password / card / address bar above the keyboard. Enter still sends. */}
+                <textarea ref={field} rows={1} autoComplete="off" enterKeyHint="send" value={draft} maxLength={MESSAGE_MAX} onChange={(event) => setDraft(event.target.value)} placeholder="Write a reply…" aria-label="Reply" onKeyDown={(event) => { if (event.key === "Escape" && replyingTo) setReplyingTo(null); else if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
                 {mic}
                 <button type="submit" className="ad-send" disabled={sending || !draft.trim()} aria-label="Send reply"><Send size={16} aria-hidden /></button>
               </form>
