@@ -106,8 +106,10 @@ html[data-chat-keyboard="open"] .dashboard-shell.chat-open .feature-header { min
 
 /* The message box is a one-line textarea that looks like the old input. */
 .dashboard-shell .chat-compose { height: auto; min-height: 51px; align-items: flex-end; }
-.chat-compose textarea { flex: 1; min-width: 0; box-sizing: border-box; height: 39px; min-height: 39px; max-height: 119px; padding: 9.5px 0; border: 0; outline: 0; resize: none; overflow-x: hidden; overflow-y: hidden; white-space: pre-wrap; overflow-wrap: anywhere; background: transparent; color: white; font-family: inherit; font-size: 11px; line-height: 20px; }
+.chat-compose textarea { flex: 1; min-width: 0; box-sizing: border-box; height: 39px; min-height: 39px; max-height: 119px; padding: 9.5px 0; border: 0; outline: 0; resize: none; overflow-x: hidden; overflow-y: hidden; white-space: pre-wrap; overflow-wrap: anywhere; background: transparent; color: white; font-family: inherit; font-size: 16px; line-height: 20px; }
 .chat-compose textarea::placeholder { color: rgba(255,255,255,.38); }
 html[data-theme="light"] .chat-compose textarea { color: var(--theme-text); }
 html[data-theme="light"] .chat-compose textarea::placeholder { color: #9b8490; }
 @media (min-width: 521px) { .dashboard-shell.chat-open .chat-compose textarea { font-size: 14px; } }
+/* iPhone Safari zooms into any text box under 16px, so the box stays at 16px on phones; the placeholder is kept smaller so it looks the same as before. */
+@media (max-width: 520px) { .chat-compose textarea::placeholder { font-size: 12px; } }

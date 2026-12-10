@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "framer-motion";
-import { CalendarHeart, Heart, Images, MessageCircleHeart, Settings, Sparkles, Star, Gift, X, ArrowLeft, ArrowRight, LockKeyhole, ArrowUpRight, Sun, Moon, Monitor, Clock, LogOut, Camera, Delete, Check } from "lucide-react";
+import { CalendarHeart, Heart, Images, MessageCircleHeart, Settings, Sparkles, Star, Gift, ListChecks, X, ArrowLeft, ArrowRight, LockKeyhole, ArrowUpRight, Sun, Moon, Monitor, Clock, LogOut, Camera, Delete, Check, MessageCircleQuestion } from "lucide-react";
 import { type ChangeEvent, type KeyboardEvent as ReactKeyboardEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
@@ -13,6 +13,8 @@ import { useBackgroundMusic } from "./background-music";
 import SurpriseLetter from "./surprise-letter";
 import OurJourney, { type JourneyChapter } from "./our-journey";
 import MemoriesGallery from "./memories-gallery";
+import BucketList from "./bucket-list";
+import QuestionsView from "./questions-view";
 import IdleLogout from "./idle-logout";
 import TeddySurprise from "./teddy-surprise";
 import ChatView from "./chat-view";
@@ -59,9 +61,11 @@ function prepareProfilePhoto(file: File): Promise<string> {
 
 const sections = [
   { id: "memories", title: "Our Memories", description: "The moments we keep", icon: Images },
-  { id: "notes", title: "Love Notes", description: "Words from my heart", icon: Heart },
-  { id: "journey", title: "Our Journey", description: "Every step of us", icon: CalendarHeart },
   { id: "surprises", title: "Surprises", description: "Little things for you", icon: Gift },
+  { id: "notes", title: "Love Notes", description: "Words from my heart", icon: Heart },
+  { id: "questions", title: "Questions", description: "A little something I want to ask you.", icon: MessageCircleQuestion },
+  { id: "journey", title: "Our Journey", description: "Every step of us", icon: CalendarHeart },
+  { id: "bucket-list", title: "Our Bucket List", description: "Dreams we will make together", icon: ListChecks },
   { id: "chat", title: "Chat", description: "Just between us", icon: MessageCircleHeart },
   { id: "more", title: "More", description: "The rest of our world", icon: Star },
 ];
@@ -193,7 +197,7 @@ export default function PrivateSpace({ relationship, privateAuthenticated: initi
   const [privateLoading, setPrivateLoading] = useState(false);
   useEffect(() => {
     const check = async () => {
-      try { const response = await fetch("/api/private/status", { cache: "no-store" }); if (!response.ok) { setPrivateAuthenticated(false); setActive((current) => current === "chat" || current === "notes" ? "private-lock" : current); } } catch { /* API availability should not change local UI state. */ }
+      try { const response = await fetch("/api/private/status", { cache: "no-store" }); if (!response.ok) { setPrivateAuthenticated(false); setActive((current) => current === "chat" || current === "notes" || current === "bucket-list" || current === "questions" ? "private-lock" : current); } } catch { /* API availability should not change local UI state. */ }
     };
     const timer = window.setInterval(() => { void check(); }, 30_000);
     const onVisible = () => { if (document.visibilityState === "visible") void check(); };
@@ -209,7 +213,7 @@ export default function PrivateSpace({ relationship, privateAuthenticated: initi
   } | null>(null);
 
   function openSection(id: string) {
-    if ((id === "chat" || id === "notes") && !privateAuthenticated) { setRequestedPrivateSection(id); setPrivatePin(""); setPrivateError(""); setActive("private-lock"); return; }
+    if ((id === "chat" || id === "notes" || id === "bucket-list" || id === "questions") && !privateAuthenticated) { setRequestedPrivateSection(id); setPrivatePin(""); setPrivateError(""); setActive("private-lock"); return; }
     setActive(id);
   }
 
@@ -358,7 +362,9 @@ export default function PrivateSpace({ relationship, privateAuthenticated: initi
                   }}
                 />
               )}
+              {active === "questions" && <QuestionsView />}
               {active === "journey" && <Journey relationship={relationship} elapsed={elapsed} now={now} anniversary={nextAnniversaryDate} startLabel={startDateLabel} />}
+              {active === "bucket-list" && <BucketList />}
               {active === "surprises" && <Surprises />}
               {active === "chat" && (
                 <ChatView
