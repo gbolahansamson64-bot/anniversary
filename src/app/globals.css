@@ -1216,7 +1216,7 @@ html[data-theme="light"] .memory-cover svg { filter: none; }
 
 /* Slightly larger content on phones. Change --mobile-zoom to tune (1 = original size). */
 @media (max-width: 520px) {
-	.dashboard-shell { --mobile-zoom: 1.1; }
+	.dashboard-shell { --mobile-zoom: 1; }
 	.dashboard-shell .home-page,
 	.dashboard-shell .feature-view { zoom: var(--mobile-zoom); }
 	.dashboard-shell .home-page { min-height: calc(100svh / var(--mobile-zoom)); }

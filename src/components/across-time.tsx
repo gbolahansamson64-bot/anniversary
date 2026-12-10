@@ -77,7 +77,7 @@ export default function AcrossTime({ now }: AcrossTimeProps) {
 
       <div className="across-time-clocks">
         <article className="zone-clock">
-          <p className="zone-clock-person">ME</p>
+          <p className="zone-clock-person">GBOLAHAN</p>
           <h3>Lagos, Nigeria</h3>
           <time className="zone-clock-time" dateTime={timestamp}><ClockText clock={splitClock(lagosTimeFormatter, now)} /></time>
           <div className="zone-clock-details">
@@ -89,7 +89,7 @@ export default function AcrossTime({ now }: AcrossTimeProps) {
         <div className="across-time-connector" aria-hidden="true"><Heart size={17} fill="currentColor" /></div>
 
         <article className="zone-clock zone-clock-love">
-          <p className="zone-clock-person">YOU <Heart size={12} fill="currentColor" aria-hidden="true" /></p>
+          <p className="zone-clock-person">TUNMISE <Heart size={12} fill="currentColor" aria-hidden="true" /></p>
           <h3>Melbourne, Australia</h3>
           <time className="zone-clock-time" dateTime={timestamp}><ClockText clock={splitClock(melbourneTimeFormatter, now)} /></time>
           <div className="zone-clock-details">

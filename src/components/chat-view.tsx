@@ -1,8 +1,7 @@
-
 "use client";
 
 import { motion } from "framer-motion";
-import { MessageCircleHeart, Send, X } from "lucide-react";
+import { MessageCircleHeart, Send, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChatMessage } from "@/lib/message-types";
 import { MESSAGE_MAX } from "@/lib/message-types";
@@ -258,6 +257,7 @@ export default function ChatView({
           }}
           disabled={count === 0}
         >
+          <Trash2 size={12} strokeWidth={2.2} aria-hidden="true" />
           Clear chat
         </button>
       </div>

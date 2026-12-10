@@ -1,4 +1,3 @@
-
 "use client";
 
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "framer-motion";
@@ -18,8 +17,10 @@ import IdleLogout from "./idle-logout";
 import TeddySurprise from "./teddy-surprise";
 import ChatView from "./chat-view";
 import LittleReminder from "./little-reminder";
+import SecretRoses from "./secret-roses";
 import { avatarUrl } from "@/lib/cloudinary";
 import "./stage6-public.css";
+import "./private-lock.css";
 
 type Relationship = {
   readonly girlfriendName: string; readonly yourName: string; readonly startDate: string; readonly greeting: string; readonly anniversaryMessage: string; readonly profileImage: string;
@@ -185,42 +186,6 @@ function nextAnniversary(startDate: string, now: Date | null, zone: string) {
 
 export default function PrivateSpace({ relationship, privateAuthenticated: initialPrivateAuthenticated }: { relationship: Relationship; privateAuthenticated: boolean }) {
   const router = useRouter();
-  const { theme } = useTheme();
-  const [systemPrefersLight, setSystemPrefersLight] = useState(false);
-  useEffect(() => {
-    if (theme !== "system") return;
-    const media = window.matchMedia("(prefers-color-scheme: light)");
-    const update = () => setSystemPrefersLight(media.matches);
-    update();
-    media.addEventListener?.("change", update);
-    return () => media.removeEventListener?.("change", update);
-  }, [theme]);
-  const isPrivateLight = theme === "light" || (theme === "system" && systemPrefersLight);
-  const privateColors = isPrivateLight ? {
-    text: "#4b1835", muted: "#80566d", soft: "#a66d88",
-    panel: "linear-gradient(155deg, rgba(255,255,255,.98), rgba(255,239,247,.96))",
-    panelBorder: "rgba(226,137,178,.34)",
-    tile: "linear-gradient(145deg, #fffafd, #ffeaf3)",
-    tileBorder: "rgba(226,137,178,.38)",
-    tileShadow: "0 8px 22px rgba(190,91,139,.13), inset 0 1px 0 rgba(255,255,255,.95)",
-    dotEmpty: "rgba(181,105,145,.10)",
-    deleteBg: "rgba(228,143,180,.13)",
-    confirmText: "#ffffff",
-    confirmBg: "linear-gradient(145deg, #f58ab7, #dc4f91)",
-    glow: "0 10px 24px rgba(220,79,145,.25)",
-  } : {
-    text: "#fff0f6", muted: "rgba(255,235,244,.68)", soft: "#f28db3",
-    panel: "linear-gradient(155deg, rgba(39,17,31,.97), rgba(22,12,19,.98))",
-    panelBorder: "rgba(255,142,184,.20)",
-    tile: "linear-gradient(145deg, rgba(255,255,255,.105), rgba(255,142,184,.075))",
-    tileBorder: "rgba(255,142,184,.25)",
-    tileShadow: "0 8px 20px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.045)",
-    dotEmpty: "rgba(255,255,255,.09)",
-    deleteBg: "rgba(255,142,184,.13)",
-    confirmText: "#321625",
-    confirmBg: "linear-gradient(145deg,#ffc1d8,#f47ba9)",
-    glow: "0 10px 26px rgba(244,123,169,.22)",
-  };
   const [privateAuthenticated, setPrivateAuthenticated] = useState(initialPrivateAuthenticated);
   const [privatePin, setPrivatePin] = useState("");
   const [privateError, setPrivateError] = useState("");
@@ -335,68 +300,51 @@ export default function PrivateSpace({ relationship, privateAuthenticated: initi
             <section className="feature-view" key={active}>
               <header className="feature-header"><button className="round-button" onClick={() => setActive(null)} aria-label="Back"><ArrowLeft size={19} /></button><h2>{sections.find((item) => item.id === active)?.title}</h2><button className="round-button" onClick={() => setActive(null)} aria-label="Close"><X size={18} /></button></header>
               {active === "private-lock" && (
-                <div
-                  className={`private-unlock-panel${isPrivateLight ? " private-unlock-light" : " private-unlock-dark"}`}
-                  style={{
-                    minHeight: "65vh", display: "grid", alignContent: "center",
-                    textAlign: "center", padding: "28px 22px 32px", color: privateColors.text,
-                    background: privateColors.panel, border: `1px solid ${privateColors.panelBorder}`,
-                    borderRadius: 28, margin: "12px 12px 20px",
-                    boxShadow: isPrivateLight ? "0 18px 45px rgba(194,105,151,.12)" : "0 18px 45px rgba(0,0,0,.20)",
-                    position: "relative", overflow: "hidden",
-                  }}
-                >
-                  <div aria-hidden="true" style={{ position: "absolute", width: 190, height: 190, borderRadius: "50%", top: -120, right: -75, background: "rgba(245,130,177,.12)", filter: "blur(2px)" }} />
-                  <div style={{ width: 68, height: 68, borderRadius: 23, margin: "0 auto 17px", display: "grid", placeItems: "center", color: "#e96b9f", background: isPrivateLight ? "linear-gradient(145deg,#ffe4ef,#fff8fb)" : "rgba(255,142,184,.13)", border: "1px solid rgba(255,142,184,.32)", boxShadow: isPrivateLight ? "0 8px 24px rgba(220,79,145,.16)" : "0 0 25px rgba(255,142,184,.08)" }}>
-                    <LockKeyhole size={29} />
+                <div className="private-lock">
+                  <div className="gate-art" aria-hidden="true">
+                    <div className="orbit orbit-a" /><div className="orbit orbit-b" />
+                    <motion.div className="crystal-heart heart-login" animate={shouldReduceMotion ? { scale: 1, y: 0 } : { scale: [1, 1.065, 1, 1.045, 1, 1], y: [0, -3, 0, -2, 0, 0] }} transition={shouldReduceMotion ? { duration: 0 } : { duration: 2.8, times: [0, 0.08, 0.2, 0.32, 0.44, 1], repeat: Infinity, ease: "easeInOut" }}><Heart fill="currentColor" strokeWidth={1} /><HeartParticles /></motion.div>
+                    <span className="spark s1">✦</span><span className="spark s2">✦</span><span className="mini-heart">♡</span>
                   </div>
-                  <p style={{ letterSpacing: ".2em", fontSize: 10, fontWeight: 750, color: privateColors.soft, margin: "0 0 12px" }}>A LITTLE SPACE, JUST FOR US</p>
-                  <h2 style={{ margin: "0 0 9px", fontSize: "clamp(23px, 5vw, 28px)", lineHeight: 1.2, letterSpacing: "-.035em", color: privateColors.text }}>Our private corner</h2>
-                  <p style={{ color: privateColors.muted, maxWidth: 290, margin: "0 auto 23px", lineHeight: 1.55, fontSize: 14 }}>
-                    Enter our 4-digit PIN to open our conversations and love notes.
-                  </p>
-                  <div tabIndex={0} onKeyDown={handlePrivateKeypadKey} aria-label="Private PIN keypad" style={{ width: "min(100%, 310px)", margin: "0 auto", outline: "none", position: "relative" }}>
-                    <div aria-label={`${privatePin.length} of 4 digits entered`} style={{ display: "flex", justifyContent: "center", gap: 13, margin: "0 auto 23px" }}>
+                  <h1 className="script-title">Our Private Corner</h1>
+                  <p className="gate-subtitle">A little space, just for us <span>❤️</span></p>
+                  <section className="password-card glass" aria-label="Enter our private PIN">
+                    <LockKeyhole className="lock-icon" size={21} fill="currentColor" />
+                    <h2>Enter Our Private PIN</h2>
+                    <p>To open our conversations and love notes <span>❤️</span></p>
+                    <motion.div className="pin-row" role="group" aria-label={`${privatePin.length} of 4 digits entered`} animate={privateError ? { x: [-8, 8, -5, 5, 0] } : {}} transition={{ duration: 0.42 }}>
                       {Array.from({ length: 4 }, (_, index) => (
-                        <span key={index} style={{
-                          width: 14, height: 14, flex: "0 0 14px", borderRadius: 99,
-                          background: index < privatePin.length ? "#ed76a8" : privateColors.dotEmpty,
-                          border: `1.5px solid ${index < privatePin.length ? "#ed76a8" : "rgba(218,125,165,.55)"}`,
-                          boxShadow: index < privatePin.length ? "0 0 12px rgba(237,118,168,.38)" : "none",
-                          transition: "all .18s ease",
-                        }} />
+                        <motion.span
+                          key={index}
+                          className={`pin-slot${index === privatePin.length && privatePin.length < 4 ? " is-current" : ""}${index < privatePin.length ? " is-filled" : ""}`}
+                          aria-hidden="true"
+                          initial={false}
+                          animate={{ scale: index < privatePin.length ? [1, 1.08, 1] : 1 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          {index < privatePin.length ? <span className="pin-dot" /> : null}
+                        </motion.span>
                       ))}
-                    </div>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
-                      {["1","2","3","4","5","6","7","8","9","delete","0","confirm"].map((key) => {
-                        const isDelete = key === "delete";
-                        const isConfirm = key === "confirm";
-                        const disabled = privateLoading || (isConfirm && privatePin.length !== 4) || (!isDelete && !isConfirm && privatePin.length >= 4);
-                        return (
-                          <button key={key} type="button" disabled={disabled}
-                            onClick={() => isDelete ? removePrivateDigit() : isConfirm ? void unlockPrivate() : addPrivateDigit(key)}
-                            aria-label={isDelete ? "Delete last digit" : isConfirm ? "Unlock private space" : `Enter ${key}`}
-                            style={{
-                              minHeight: 59, borderRadius: 17,
-                              border: `1px solid ${isConfirm ? "rgba(224,91,147,.30)" : privateColors.tileBorder}`,
-                              color: isConfirm ? privateColors.confirmText : privateColors.text,
-                              background: isConfirm ? privateColors.confirmBg : isDelete ? privateColors.deleteBg : privateColors.tile,
-                              boxShadow: isConfirm ? privateColors.glow : privateColors.tileShadow,
-                              fontSize: 21, fontWeight: 700, cursor: disabled ? "not-allowed" : "pointer",
-                              opacity: disabled ? .48 : 1, display: "grid", placeItems: "center",
-                              transition: "transform .15s ease, box-shadow .15s ease, opacity .15s ease",
-                              WebkitTapHighlightColor: "transparent",
-                            }}>
-                            {isDelete ? <Delete size={20} /> : isConfirm ? (privateLoading ? "…" : <Check size={23} strokeWidth={2.8} />) : key}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <p style={{ minHeight: 18, margin: "16px 0 0", fontSize: 11, letterSpacing: ".02em", color: privateColors.soft }}>
-                      {privateLoading ? "Opening your private corner…" : "A little space that belongs to us"}
-                    </p>
+                    </motion.div>
+                    <AnimatePresence>{privateError && <motion.p role="alert" className="pl-error" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{privateError}</motion.p>}</AnimatePresence>
+                  </section>
+                  <div className="pin-keypad" role="group" aria-label="Private PIN keypad" tabIndex={0} onKeyDown={handlePrivateKeypadKey}>
+                    {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((digit) => (
+                      <motion.button key={digit} className="keypad-button keypad-digit" type="button" aria-label={`Enter ${digit}`} disabled={privateLoading || privatePin.length >= 4} whileTap={{ scale: 0.94 }} onClick={() => addPrivateDigit(digit)}>
+                        {digit}
+                      </motion.button>
+                    ))}
+                    <motion.button className="keypad-button keypad-delete" type="button" aria-label="Delete last digit" disabled={privateLoading || privatePin.length === 0} whileTap={{ scale: 0.94 }} onClick={removePrivateDigit}>
+                      <Delete size={22} strokeWidth={2.2} />
+                    </motion.button>
+                    <motion.button className="keypad-button keypad-digit" type="button" aria-label="Enter 0" disabled={privateLoading || privatePin.length >= 4} whileTap={{ scale: 0.94 }} onClick={() => addPrivateDigit("0")}>
+                      0
+                    </motion.button>
+                    <motion.button className="keypad-button keypad-confirm" type="button" aria-label={privateLoading ? "Opening private space" : "Unlock private space"} disabled={privateLoading || privatePin.length !== 4} whileTap={{ scale: 0.94 }} onClick={() => void unlockPrivate()}>
+                      {privateLoading ? <span className="keypad-loading" aria-hidden="true" /> : <Check size={24} strokeWidth={2.8} />}
+                    </motion.button>
                   </div>
-                  {privateError && <p role="alert" style={{ color: isPrivateLight ? "#c52d68" : "#ff9ebd", margin: "13px 0 0", fontSize: 13 }}>{privateError}</p>}
+                  <footer><span>{privateLoading ? "OPENING OUR PRIVATE CORNER" : "JUST BETWEEN US"}</span><Heart size={11} fill="currentColor" /></footer>
                 </div>
               )}
               {active === "memories" && <MemoriesGallery />}
@@ -760,6 +708,7 @@ function Surprises() {
   const [letterOpen, setLetterOpen] = useState(false);
   const [teddyOpen, setTeddyOpen] = useState(false);
   const [reminderOpen, setReminderOpen] = useState(false);
+  const [rosesOpen, setRosesOpen] = useState(false);
   const [surprises, setSurprises] = useState<RemoteSurprise[]>([]);
   const [openSurprise, setOpenSurprise] = useState<string | null>(null);
 
@@ -819,12 +768,13 @@ function Surprises() {
         <Sparkles size={25} /><h3>Tap for your anniversary surprise</h3><p>There is something special hidden here…</p>
       </motion.button>
       <div className="secret-row">
-        <div className="secret-card glass"><LockKeyhole /><span>Another secret</span></div>
+        <button type="button" className="secret-card glass secret-button" onClick={() => setRosesOpen(true)}><LockKeyhole /><span>Another secret</span></button>
         <button type="button" className="secret-card glass secret-button" onClick={() => setReminderOpen(true)}><Gift /><span>Little reminder</span></button>
       </div>
       <SurpriseLetter open={letterOpen} onClose={() => setLetterOpen(false)} />
       <TeddySurprise open={teddyOpen} onClose={() => setTeddyOpen(false)} />
       <LittleReminder open={reminderOpen} onClose={() => setReminderOpen(false)} />
+      <SecretRoses open={rosesOpen} onClose={() => setRosesOpen(false)} />
 
       {surprises.length > 0 && (
         <section className="space-live-section space-live-surprises">

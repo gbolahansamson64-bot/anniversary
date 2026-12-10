@@ -4,15 +4,15 @@ import { useEffect } from "react";
 
 /** Shared with the PIN screen, which stamps this when she unlocks. */
 export const LAST_ACTIVE_KEY = "our-space-last-active";
-const ONE_HOUR = 60 * 60 * 1000;
+const FIFTEEN_MINUTES = 15 * 60 * 1000;
 const WRITE_EVERY = 10_000;
 
 /**
- * Logs her out after a period with no activity (default: 1 hour), so the PIN is asked again.
+ * Logs her out after a period with no activity (default: 15 minutes), so the PIN is asked again.
  * It also checks when she comes back to the page (for example after her phone was locked),
  * because browsers pause timers while a page is in the background.
  */
-export default function IdleLogout({ timeoutMs = ONE_HOUR }: { timeoutMs?: number }) {
+export default function IdleLogout({ timeoutMs = FIFTEEN_MINUTES }: { timeoutMs?: number }) {
   useEffect(() => {
     let timer: number | undefined;
     let lastWrite = 0;
