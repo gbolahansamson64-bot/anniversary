@@ -2,7 +2,7 @@
 /** Personalize these placeholders. This module is only imported by the server page. */
 export const relationship = {
   girlfriendName: "Tunmise❤️",
-  yourName: "My Love",
+  yourName: "Gbolahan❤️",
   startDate: "2022-12-15",
   greeting: "My Love, Tunmise❤️",
   anniversaryMessage: "Our fourth anniversary is December 15, 2026. Four years of love, laughter, and endless memories—and this is just the beginning... ∞",
