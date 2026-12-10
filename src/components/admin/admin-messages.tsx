@@ -1,7 +1,6 @@
-
 "use client";
 
-import { CheckCheck, Eraser, Heart, MessageCircleHeart, Mic, Send } from "lucide-react";
+import { CheckCheck, ChevronLeft, Eraser, Heart, Inbox, MessageCircleHeart, Mic, Send } from "lucide-react";
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmDialog, formatDuration, VoiceNote, VoiceRecorder } from "../chat-extras";
 import { jumpToMessage, ReplyBar, ReplyQuote, ReplyRow } from "../chat-reply";
@@ -39,6 +38,8 @@ export default function MessagesView({ herName }: { herName: string }) {
   const [clearing, setClearing] = useState(false);
   const [clearError, setClearError] = useState("");
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
+  // Phone only: show the conversation or the inbox, one at a time.
+  const [mobileView, setMobileView] = useState<"chat" | "inbox">("chat");
   const body = useRef<HTMLDivElement>(null);
   const thread = useRef<HTMLElement>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -58,7 +59,7 @@ export default function MessagesView({ herName }: { herName: string }) {
   useEffect(() => {
     const box = body.current;
     if (box && !focusId) box.scrollTop = box.scrollHeight;
-  }, [list.length, focusId]);
+  }, [list.length, focusId, mobileView]);
 
   // Where her screen was cleared: the first message after that moment (-1 = nothing newer yet).
   const clearedIndex = useMemo(() => {
@@ -78,6 +79,7 @@ export default function MessagesView({ herName }: { herName: string }) {
 
   function openMessage(id: string) {
     setFocusId(id);
+    setMobileView("chat");
     if (unread > 0) void markRead();
     thread.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     window.setTimeout(() => {
@@ -135,7 +137,7 @@ export default function MessagesView({ herName }: { herName: string }) {
   let lastDay = "";
 
   return (
-    <div className="ad-page">
+    <div className={`ad-page adm-page is-${mobileView}`}>
       <header className="ad-pagehead">
         <span className="ad-icon ad-icon-lg"><MessageCircleHeart size={22} strokeWidth={1.7} aria-hidden /></span>
         <div>
@@ -153,6 +155,8 @@ export default function MessagesView({ herName }: { herName: string }) {
       </div>
 
       {error && <p className="adm-error" role="alert">{error} <button type="button" onClick={() => void reload()}>Try again</button></p>}
+
+      <button type="button" className="ad-btn adm-back" onClick={() => { setFocusId(null); setMobileView("chat"); }}><ChevronLeft size={16} aria-hidden /> Back to chat</button>
 
       <div className="adm-grid">
         <section className="ad-card adm-inbox" aria-label="Messages list">
@@ -192,6 +196,7 @@ export default function MessagesView({ herName }: { herName: string }) {
 
         <section className="ad-card adm-thread" aria-label="Conversation" ref={thread}>
           <div className="adm-thread-head">
+            <button type="button" className="adm-open-inbox" onClick={() => setMobileView("inbox")} aria-label={unread > 0 ? `Open inbox, ${unread} unread` : "Open inbox"}><Inbox size={19} aria-hidden />{unread > 0 && <i>{unread}</i>}</button>
             <strong>{herName}</strong>
             <span>{list.length} {list.length === 1 ? "message" : "messages"}</span>
             <button type="button" className="adm-clear" onClick={() => { setClearError(""); setConfirmClear(true); }} disabled={list.length === 0}><Eraser size={14} aria-hidden /> Clear Her Chat</button>

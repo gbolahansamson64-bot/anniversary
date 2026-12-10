@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -149,7 +148,7 @@ export function OverviewView() {
   return (
     <div className="ad-page">
       <header className="ad-hero">
-        <h1>{hello}, my love <Heart size={30} fill="currentColor" aria-hidden className="ad-hero-heart" /></h1>
+        <h1>{hello}, Admin <Heart size={30} fill="currentColor" aria-hidden className="ad-hero-heart" /></h1>
         <p>Manage your little world together.</p>
       </header>
 

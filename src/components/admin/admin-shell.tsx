@@ -6,6 +6,7 @@ import { Home, Infinity as InfinityIcon, Lock, LogOut, Menu, X } from "lucide-re
 import { type ReactNode, useEffect, useState } from "react";
 import { SECTIONS } from "./admin-views";
 import "./admin.css";
+import "./admin-mobile.css";
 
 const ITEMS = [{ href: "/admin", label: "Dashboard", Icon: Home }, ...SECTIONS.map(({ href, label, Icon }) => ({ href, label, Icon }))];
 
@@ -60,6 +61,20 @@ export default function AdminShell({ children, initial }: { children: ReactNode;
         </div>
         <main className="ad-main">{children}</main>
       </div>
+
+      {/* Phone only: bottom navigation. "More" opens the same menu as before. */}
+      <nav className="ad-tabbar" aria-label="Quick navigation">
+        {ITEMS.slice(0, 4).map(({ href, label, Icon }) => (
+          <Link key={href} href={href} className={isActive(href) ? "is-active" : ""} aria-current={isActive(href) ? "page" : undefined}>
+            <Icon size={21} strokeWidth={1.8} aria-hidden />
+            <span>{label === "Dashboard" ? "Home" : label.replace("Daily ", "").replace("Love ", "")}</span>
+          </Link>
+        ))}
+        <button type="button" className={ITEMS.slice(4).some(({ href }) => isActive(href)) ? "is-active" : ""} onClick={() => setOpen(true)} aria-expanded={open} aria-controls="ad-sidebar">
+          <Menu size={21} strokeWidth={1.8} aria-hidden />
+          <span>More</span>
+        </button>
+      </nav>
     </div>
   );
 }

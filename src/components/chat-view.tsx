@@ -45,7 +45,7 @@ export default function ChatView({
   const [clearError, setClearError] = useState("");
   const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  const field = useRef<HTMLInputElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
   const busy = useRef(false);
   const epoch = useRef(0);
 
@@ -381,13 +381,20 @@ export default function ChatView({
       >
         {(mic) => (
           <div className="chat-compose">
-            <input
+            {/* A one-line textarea, so Chrome does not put its password/card bar over the keyboard. */}
+            <textarea
               ref={field}
+              rows={1}
+              autoComplete="off"
+              enterKeyHint="send"
               value={draft}
               maxLength={MESSAGE_MAX}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === "Enter") void send();
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  void send();
+                }
                 else if (event.key === "Escape" && (replyingTo || replyToLetter)) {
                   cancelReply();
                 }

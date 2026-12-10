@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, noarchive: true },
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Our Space" },
 };
-export const viewport: Viewport = { themeColor: "#FFF8FA", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#FFF8FA", width: "device-width", initialScale: 1, viewportFit: "cover", interactiveWidget: "resizes-content" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

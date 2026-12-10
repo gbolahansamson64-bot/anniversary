@@ -18,6 +18,7 @@ import TeddySurprise from "./teddy-surprise";
 import ChatView from "./chat-view";
 import LittleReminder from "./little-reminder";
 import SecretRoses from "./secret-roses";
+import "./letters-loading.css";
 import { avatarUrl } from "@/lib/cloudinary";
 import "./stage6-public.css";
 import "./private-lock.css";
@@ -478,6 +479,7 @@ function Notes({
   onReplyToLetter: (letter: RemoteLetter) => void;
 }) {
   const [letters, setLetters] = useState<RemoteLetter[]>([]);
+  const [lettersLoaded, setLettersLoaded] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [savingLetterId, setSavingLetterId] = useState<string | null>(null);
   const [reactionError, setReactionError] = useState<string | null>(null);
@@ -496,6 +498,7 @@ function Notes({
         const data = await response.json();
 
         if (alive) {
+          setLettersLoaded(true);
           setLetters((current) => {
             const incoming: RemoteLetter[] = data.letters ?? [];
 
@@ -604,6 +607,14 @@ function Notes({
 
   return (
     <div className="space-live-content">
+      {!lettersLoaded && (
+        <div className="letters-loading" role="status">
+          <Heart size={46} fill="currentColor" aria-hidden />
+          <p>Fetching your love letters…</p>
+          <small>The network is a little slow. Hold on, my love 💗</small>
+        </div>
+      )}
+
       {letters.length > 0 && (
         <section className="space-live-section">
           <header>

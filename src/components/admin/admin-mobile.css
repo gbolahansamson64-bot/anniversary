@@ -1,0 +1,87 @@
+/* Phone layout for the admin dashboard. Desktop is not affected. */
+.ad-tabbar { display: none; }
+.ad-root .adm-open-inbox, .ad-root .adm-back { display: none; }
+
+@media (max-width: 760px) {
+  /* Header and spacing */
+  .ad-root .ad-topbar { position: sticky; top: 0; z-index: 15; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; background: rgba(255, 243, 243, .9); backdrop-filter: blur(14px); border-bottom: 1px solid var(--ad-line); }
+  .ad-root .ad-topbar::before { content: "Our Space"; margin-right: auto; font: 700 20px var(--font-editorial); color: var(--ad-deep); }
+  .ad-root .ad-menu-btn { display: none; }
+  .ad-root .ad-pill { padding: 7px 12px; font-size: 12px; }
+  .ad-root .ad-avatar { width: 36px; height: 36px; font-size: 15px; }
+  .ad-root .ad-main { padding: 14px 14px 20px; }
+  .ad-root .ad-content { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .ad-root .ad-page { gap: 14px; }
+  .ad-root .ad-card { border-radius: 20px; }
+  .ad-root .ad-panel { padding: 16px; gap: 12px; }
+  .ad-root .ad-cardhead h2 { font-size: 17px; }
+
+  /* Overview */
+  .ad-root .ad-hero { padding: 22px 20px; border-radius: 24px; background: linear-gradient(135deg, #9b3556, #4a0f26); box-shadow: 0 14px 30px rgba(74, 15, 38, .24); }
+  .ad-root .ad-hero h1 { color: #fff; font-size: 25px; }
+  .ad-root .ad-hero p { color: #ffd6e0; font-size: 14px; }
+  .ad-root .ad-hero-heart { color: #ff9fb8; width: 22px; }
+  .ad-root .ad-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ad-root .ad-tile { padding: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .ad-root .ad-tile-icon svg { width: 24px; height: 24px; }
+  .ad-root .ad-tile-main { justify-items: start; text-align: left; }
+  .ad-root .ad-tile-value { font-size: 32px; }
+  .ad-root .ad-tile-label { font-size: 12.5px; }
+  .ad-root .ad-tile .ad-link { align-self: flex-end; margin-top: auto; }
+  .ad-root .ad-surprise { min-height: 130px; }
+  .ad-root .ad-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-root .ad-quick-item { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; font-size: 13px; }
+  .ad-root .ad-quick-item:last-child { grid-column: 1 / -1; flex-direction: row; align-items: center; }
+  .ad-root .ad-quick-arrow { display: none; }
+  .ad-root .ad-quote { padding: 22px 18px; }
+
+  /* Section pages, letters, surprises and messages */
+  .ad-root .ad-pagehead { gap: 12px; }
+  .ad-root .ad-pagehead > div { min-width: 0; flex-basis: 60%; }
+  .ad-root .ad-pagehead h1 { font-size: 23px; }
+  .ad-root .ad-pagehead p { font-size: 13px; }
+  .ad-root .ad-tab { min-height: 40px; }
+  .ad-root .cm-new { width: 100%; margin: 0; justify-content: center; min-height: 46px; }
+  .ad-root .cm-item { padding: 16px; }
+  .ad-root .cm-item-actions { gap: 8px; }
+  .ad-root .cm-item-actions button { min-height: 38px; padding: 0 14px; border-radius: 999px; background: #fff; border: 1px solid var(--ad-line); font-size: 12px; }
+  .ad-root :is(input, textarea, select) { font-size: 16px; }
+
+  /* Bottom navigation */
+  .ad-root .ad-tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; z-index: 20; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 6px; border-radius: 22px; background: #4a0f26; box-shadow: 0 12px 30px rgba(74, 15, 38, .35); }
+  .ad-root .ad-tabbar :is(a, button) { display: grid; justify-items: center; gap: 3px; min-width: 0; padding: 8px 0; border: 0; border-radius: 16px; background: none; color: #f2b4c5; font-family: inherit; font-size: 10.5px; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; }
+  .ad-root .ad-tabbar .is-active { color: #fff; background: linear-gradient(135deg, #c96a85, #9b3556); }
+  /* Get out of the way while typing */
+  .ad-root:has(.ad-content :is(input, textarea):focus) .ad-tabbar { display: none; }
+
+  /* The menu becomes a bottom sheet */
+  .ad-root .ad-sidebar { top: auto; right: 0; width: 100%; height: auto; max-height: 85dvh; padding: 62px 16px calc(20px + env(safe-area-inset-bottom, 0px)); gap: 14px; border-radius: 28px 28px 0 0; transform: translateY(104%); }
+  .ad-root .ad-sidebar.is-open { transform: none; }
+  .ad-root .ad-sidebar-close { top: 14px; }
+  .ad-root .ad-brand, .ad-root .ad-sidebar-foot { display: none; }
+  .ad-root .ad-sidebar nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ad-root .ad-sidebar nav .ad-navlink { flex-direction: column; justify-content: center; gap: 8px; padding: 14px 6px; text-align: center; font-size: 12px; background: rgba(255, 255, 255, .07); }
+  .ad-root .ad-sidebar nav .ad-navlink.is-active { background: linear-gradient(135deg, #c96a85, #9b3556); }
+  .ad-root .ad-logout { margin: 0; justify-content: center; border: 1px solid rgba(255, 255, 255, .2); }
+}
+
+/* Messages on phones: a full screen chat, with the inbox as its own screen */
+@media (max-width: 760px) {
+  .ad-root .adm-page { animation: none; }
+  .ad-root .adm-page.is-chat > :is(.ad-pagehead, .ad-tabs), .ad-root .adm-page.is-chat .adm-inbox, .ad-root .adm-page.is-inbox .adm-thread { display: none; }
+
+  .ad-root .adm-page.is-chat .adm-thread { position: fixed; z-index: 18; top: 0; left: 0; right: 0; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); height: auto; min-height: 0; border: 0; border-radius: 0; box-shadow: none; background: #fff3f5; backdrop-filter: none; }
+  .ad-root:has(.adm-thread input:focus) .adm-page.is-chat .adm-thread { bottom: 0; }
+  .ad-root .adm-thread-head { flex-wrap: nowrap; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px; background: #fff; }
+  .ad-root .adm-open-inbox { position: relative; display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; color: var(--ad-burgundy); background: #fbe3ea; cursor: pointer; }
+  .ad-root .adm-open-inbox i { position: absolute; top: -3px; right: -3px; min-width: 18px; padding: 0 4px; border-radius: 99px; font: 700 11px/18px sans-serif; color: #fff; background: var(--ad-rose); }
+  .ad-root .adm-thread-head strong { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ad-root .adm-thread-head span { display: none; }
+  .ad-root .adm-clear { margin-left: auto; flex: none; width: 40px; height: 40px; padding: 0; justify-content: center; gap: 0; font-size: 0; border-color: var(--ad-line); }
+  .ad-root .adm-thread-body { min-height: 0; padding: 14px 12px; overscroll-behavior: contain; }
+  .ad-root .adm-thread .ad-reply { padding: 8px 10px; background: #fff; }
+
+  .ad-root .adm-back { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; order: -1; }
+  .ad-root .adm-inbox { max-height: none; min-height: 0; overflow: visible; }
+  .ad-root .adm-rows { overflow: visible; padding: 10px; }
+}

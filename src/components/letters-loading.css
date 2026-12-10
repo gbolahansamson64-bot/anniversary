@@ -1,0 +1,8 @@
+/* Beating heart shown on Love Notes until the letters arrive. */
+.letters-loading { display: grid; justify-items: center; gap: 12px; padding: 44px 16px; text-align: center; color: #e0547f; }
+.letters-loading svg { animation: letters-beat 1.1s ease-in-out infinite; filter: drop-shadow(0 6px 14px rgba(224, 84, 127, .4)); }
+.letters-loading p { margin: 0; font-size: 14px; font-weight: 600; }
+/* Only appears if loading takes more than 6 seconds. */
+.letters-loading small { font-size: 12px; opacity: 0; animation: letters-late .6s ease 6s forwards; }
+@keyframes letters-beat { 0%, 40%, 100% { transform: scale(1); } 20% { transform: scale(1.28); } 60% { transform: scale(1.18); } }
+@keyframes letters-late { to { opacity: .85; } }
