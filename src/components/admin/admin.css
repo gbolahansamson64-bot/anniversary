@@ -141,5 +141,6 @@
 .ad-login h1 { font-size: 28px; }
 .ad-login-mark { width: 56px; height: 56px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; color: var(--ad-burgundy); background: radial-gradient(circle, #fff, var(--ad-rose-soft)); }
 .ad-login .ad-field { text-align: left; }
+.ad-login .ad-secret { height: 44px; line-height: 20px; resize: none; overflow: hidden; white-space: nowrap; -webkit-text-security: disc; }
 .ad-login-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; }
 .ad-error { color: #a13c58; font-size: 13px; }

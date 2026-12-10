@@ -36,7 +36,8 @@ export default function AdminLogin() {
         <p className="ad-muted">Only for you. This is separate from her private code.</p>
         <label className="ad-field">
           <span>Password</span>
-          <input type="password" autoComplete="current-password" value={password} onChange={(event) => { setPassword(event.target.value); setError(""); }} autoFocus required />
+          {/* A one-line textarea shown as dots, so Chrome does not put its password / card / address bar above the keyboard. Enter still signs in. */}
+          <textarea className="ad-secret" rows={1} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="go" aria-label="Password" value={password} onChange={(event) => { setPassword(event.target.value.replace(/[\r\n]/g, "")); setError(""); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} autoFocus required />
         </label>
         {error && <p className="ad-error" role="alert">{error}</p>}
         <button type="submit" className="ad-btn ad-login-btn" disabled={loading || !password}><Lock size={15} aria-hidden /> {loading ? "Signing in…" : "Sign in"}</button>
