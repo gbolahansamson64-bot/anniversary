@@ -115,6 +115,32 @@ export default function ChatView({
     };
   }, []);
 
+  // When she taps the message box and the keyboard opens, drop to the latest message.
+  useEffect(() => {
+    const input = field.current;
+    const viewport = window.visualViewport;
+    const timers: number[] = [];
+    const toLast = () => {
+      const box = scroller.current;
+      if (box) box.scrollTop = box.scrollHeight;
+    };
+    const onFocus = () => {
+      // The keyboard takes a moment to slide up and resize the screen, so repeat a few times.
+      toLast();
+      [60, 200, 400, 700].forEach((ms) => timers.push(window.setTimeout(toLast, ms)));
+    };
+    const onResize = () => {
+      if (document.activeElement === field.current) toLast();
+    };
+    input?.addEventListener("focus", onFocus);
+    viewport?.addEventListener("resize", onResize);
+    return () => {
+      input?.removeEventListener("focus", onFocus);
+      viewport?.removeEventListener("resize", onResize);
+      timers.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
+
   // Focus the composer when a Love Letter reply is opened.
   useEffect(() => {
     if (replyToLetter) {
