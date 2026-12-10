@@ -100,7 +100,7 @@
 .ad-thread-body { padding: 22px; display: grid; place-items: center; text-align: center; }
 .ad-reply { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--ad-line); }
 .ad-reply :is(input, textarea) { flex: 1; min-width: 0; border: 1px solid var(--ad-line); background: #fff; border-radius: 999px; padding: 11px 16px; font: inherit; font-size: 14px; color: var(--ad-text); }
-.ad-reply textarea { height: 44px; line-height: 20px; resize: none; overflow: hidden; white-space: nowrap; }
+.ad-reply textarea { height: 42px; min-height: 42px; max-height: 122px; padding: 10px 16px; border-radius: 21px; line-height: 20px; resize: none; overflow-x: hidden; overflow-y: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ad-send { width: 42px; height: 42px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #c96a85, #9b3556); cursor: pointer; }
 .ad-composer { padding: 22px; display: grid; gap: 14px; }
 .ad-field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }

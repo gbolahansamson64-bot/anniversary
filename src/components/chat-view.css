@@ -48,7 +48,7 @@ html[data-chat-keyboard="open"] .dashboard-shell.chat-open .feature-header { min
 	.dashboard-shell.chat-open .messages { gap: 10px; padding: 8px 12px; }
 	.dashboard-shell.chat-open .bubble { font-size: 13.5px; padding: 11px 14px; }
 	.dashboard-shell.chat-open .bubble .chat-time { font-size: 10.5px; }
-	.dashboard-shell.chat-open .chat-compose { height: 56px; }
+	.dashboard-shell.chat-open .chat-compose { height: auto; min-height: 56px; padding-top: 7.5px; padding-bottom: 7.5px; }
 	.dashboard-shell.chat-open .chat-compose input { font-size: 14px; }
 	.dashboard-shell.chat-open .chat-status { font-size: 11px; }
 	.dashboard-shell.chat-open .chat-clear { font-size: 11px; }
@@ -105,7 +105,8 @@ html[data-chat-keyboard="open"] .dashboard-shell.chat-open .feature-header { min
 }
 
 /* The message box is a one-line textarea that looks like the old input. */
-.chat-compose textarea { flex: 1; min-width: 0; height: 20px; padding: 0; border: 0; outline: 0; resize: none; overflow: hidden; white-space: nowrap; background: transparent; color: white; font-family: inherit; font-size: 11px; line-height: 20px; }
+.dashboard-shell .chat-compose { height: auto; min-height: 51px; align-items: flex-end; }
+.chat-compose textarea { flex: 1; min-width: 0; box-sizing: border-box; height: 39px; min-height: 39px; max-height: 119px; padding: 9.5px 0; border: 0; outline: 0; resize: none; overflow-x: hidden; overflow-y: hidden; white-space: pre-wrap; overflow-wrap: anywhere; background: transparent; color: white; font-family: inherit; font-size: 11px; line-height: 20px; }
 .chat-compose textarea::placeholder { color: rgba(255,255,255,.38); }
 html[data-theme="light"] .chat-compose textarea { color: var(--theme-text); }
 html[data-theme="light"] .chat-compose textarea::placeholder { color: #9b8490; }

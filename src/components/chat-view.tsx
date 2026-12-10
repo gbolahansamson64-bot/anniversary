@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { MessageCircleHeart, Send, Trash2, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ChatMessage } from "@/lib/message-types";
 import { MESSAGE_MAX } from "@/lib/message-types";
 import { jumpToMessage, ReplyBar, ReplyQuote, ReplyRow } from "./chat-reply";
@@ -114,6 +114,19 @@ export default function ChatView({
       root.style.removeProperty("--chat-vh");
     };
   }, []);
+
+  // The message box grows as she types a longer message (like WhatsApp), up to about five lines, then scrolls inside itself.
+  useLayoutEffect(() => {
+    const el = field.current;
+    if (!el) return;
+    const box = scroller.current;
+    const stick = box ? box.scrollHeight - box.scrollTop - box.clientHeight < 80 : false;
+    el.style.height = "auto";
+    const max = parseFloat(getComputedStyle(el).maxHeight) || 119;
+    el.style.height = `${Math.min(el.scrollHeight, max)}px`;
+    el.style.overflowY = el.scrollHeight > max ? "auto" : "hidden";
+    if (box && stick) box.scrollTop = box.scrollHeight;
+  }, [draft]);
 
   // When she taps the message box and the keyboard opens, drop to the latest message.
   useEffect(() => {
@@ -417,7 +430,7 @@ export default function ChatView({
               maxLength={MESSAGE_MAX}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === "Enter") {
+                if (event.key === "Enter" && !event.shiftKey) {
                   event.preventDefault();
                   void send();
                 }

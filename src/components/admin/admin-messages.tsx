@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCheck, ChevronLeft, Eraser, Heart, Inbox, MessageCircleHeart, Mic, Send } from "lucide-react";
-import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ConfirmDialog, formatDuration, VoiceNote, VoiceRecorder } from "../chat-extras";
 import { jumpToMessage, ReplyBar, ReplyQuote, ReplyRow } from "../chat-reply";
 import type { ChatMessage } from "@/lib/message-types";
@@ -43,6 +43,19 @@ export default function MessagesView({ herName }: { herName: string }) {
   const body = useRef<HTMLDivElement>(null);
   const thread = useRef<HTMLElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
+
+  // The reply box grows as you type a longer message (like WhatsApp), up to about five lines, then scrolls inside itself.
+  useLayoutEffect(() => {
+    const el = field.current;
+    if (!el) return;
+    const box = body.current;
+    const stick = box ? box.scrollHeight - box.scrollTop - box.clientHeight < 80 : false;
+    el.style.height = "auto";
+    const max = parseFloat(getComputedStyle(el).maxHeight) || 122;
+    el.style.height = `${Math.min(el.scrollHeight, max)}px`;
+    el.style.overflowY = el.scrollHeight > max ? "auto" : "hidden";
+    if (box && stick) box.scrollTop = box.scrollHeight;
+  }, [draft]);
 
   const list = useMemo(() => messages ?? [], [messages]);
   const hers = useMemo(() => fromHer(list), [list]);
