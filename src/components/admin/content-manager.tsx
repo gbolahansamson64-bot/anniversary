@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
@@ -47,6 +46,42 @@ function localInput(value: string | null) {
 
 function toIso(value: string) {
   return new Date(value).toISOString();
+}
+
+function matchesTab(
+  item: Surprise | Letter,
+  tab: string,
+  isSurprise: boolean
+): boolean {
+  const now = Date.now();
+
+  if (isSurprise) {
+    const surprise = item as Surprise;
+
+    const live =
+      surprise.status === "scheduled" &&
+      Boolean(surprise.publish_at && Date.parse(surprise.publish_at) <= now);
+
+    if (tab === "Drafts") return surprise.status === "draft";
+    if (tab === "Scheduled") return surprise.status === "scheduled" && !live;
+    if (tab === "Sent") return live;
+    if (tab === "Viewed") return Boolean(surprise.viewed_at);
+
+    return true;
+  }
+
+  const letter = item as Letter;
+
+  const live =
+    letter.status === "published" ||
+    (letter.status === "scheduled" &&
+      Boolean(letter.publish_at && Date.parse(letter.publish_at) <= now));
+
+  if (tab === "Drafts") return letter.status === "draft";
+  if (tab === "Scheduled") return letter.status === "scheduled" && !live;
+  if (tab === "Published") return live;
+
+  return true;
 }
 
 export default function ContentManager({ kind }: { kind: Kind }) {
@@ -249,54 +284,22 @@ export default function ContentManager({ kind }: { kind: Kind }) {
   }
 
   const visibleItems = useMemo(
-    () =>
-      items.filter((item) => {
-        const now = Date.now();
-
-        if (isSurprise) {
-          const surprise = item as Surprise;
-
-          const live =
-            surprise.status === "scheduled" &&
-            Boolean(
-              surprise.publish_at &&
-                Date.parse(surprise.publish_at) <= now
-            );
-
-          if (tab === "Drafts") return surprise.status === "draft";
-          if (tab === "Scheduled") {
-            return surprise.status === "scheduled" && !live;
-          }
-          if (tab === "Sent") return live;
-          if (tab === "Viewed") return Boolean(surprise.viewed_at);
-
-          return true;
-        }
-
-        const letter = item as Letter;
-
-        const live =
-          letter.status === "published" ||
-          (letter.status === "scheduled" &&
-            Boolean(
-              letter.publish_at &&
-                Date.parse(letter.publish_at) <= now
-            ));
-
-        if (tab === "Drafts") return letter.status === "draft";
-        if (tab === "Scheduled") {
-          return letter.status === "scheduled" && !live;
-        }
-        if (tab === "Published") return live;
-
-        return true;
-      }),
+    () => items.filter((item) => matchesTab(item, tab, isSurprise)),
     [items, isSurprise, tab]
   );
 
   const tabs = isSurprise
     ? ["All", "Drafts", "Scheduled", "Sent", "Viewed"]
     : ["All", "Drafts", "Scheduled", "Published"];
+
+  const tabCounts = Object.fromEntries(
+    tabs.map((name) => [
+      name,
+      items.filter((item) => matchesTab(item, name, isSurprise)).length,
+    ])
+  ) as Record<string, number>;
+
+  const lastTab = isSurprise ? "Viewed" : "Published";
 
   function statusLabel(item: Surprise | Letter) {
     if (item.status === "cancelled") return "Cancelled";
@@ -340,10 +343,6 @@ export default function ContentManager({ kind }: { kind: Kind }) {
           </p>
         </div>
 
-        <button className="ad-btn cm-new" type="button" onClick={startNew}>
-          <Plus size={16} />
-          {isSurprise ? "New surprise" : "New letter"}
-        </button>
       </header>
 
       {notice && (
@@ -359,23 +358,48 @@ export default function ContentManager({ kind }: { kind: Kind }) {
         </p>
       )}
 
-      <div
-        className="ad-tabs"
-        role="tablist"
-        aria-label={`${isSurprise ? "Surprises" : "Letters"} filters`}
-      >
-        {tabs.map((name) => (
-          <button
-            key={name}
-            type="button"
-            role="tab"
-            aria-selected={tab === name}
-            className={`ad-tab${tab === name ? " is-active" : ""}`}
-            onClick={() => setTab(name)}
-          >
-            {name}
-          </button>
-        ))}
+      <div className="cm-stats">
+        <div className="cm-stat">
+          <span>{isSurprise ? "Total surprises" : "Total letters"}</span>
+          <strong>{items.length}</strong>
+        </div>
+
+        <div className="cm-stat is-scheduled">
+          <span>Scheduled</span>
+          <strong>{tabCounts.Scheduled ?? 0}</strong>
+        </div>
+
+        <div className="cm-stat is-accent">
+          <span>{lastTab}</span>
+          <strong>{tabCounts[lastTab] ?? 0}</strong>
+        </div>
+      </div>
+
+      <div className="cm-toolbar">
+        <div
+          className="ad-tabs"
+          role="tablist"
+          aria-label={`${isSurprise ? "Surprises" : "Letters"} filters`}
+        >
+          {tabs.map((name) => (
+            <button
+              key={name}
+              type="button"
+              role="tab"
+              aria-selected={tab === name}
+              className={`ad-tab${tab === name ? " is-active" : ""}`}
+              onClick={() => setTab(name)}
+            >
+              {name}
+              <span className="cm-tab-count">{tabCounts[name] ?? 0}</span>
+            </button>
+          ))}
+        </div>
+
+        <button className="ad-btn cm-new" type="button" onClick={startNew}>
+          <Plus size={16} />
+          {isSurprise ? "New surprise" : "New letter"}
+        </button>
       </div>
 
       {composerOpen && (
@@ -402,85 +426,93 @@ export default function ContentManager({ kind }: { kind: Kind }) {
             </button>
           </div>
 
-          {!isSurprise && (
-            <label className="ad-field">
-              <span>Title</span>
-              <input
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-                maxLength={200}
-                placeholder="A title for this letter"
-                required
-              />
-            </label>
-          )}
+          <div className="cm-composer-grid">
+            <div className="cm-composer-write">
+              {!isSurprise && (
+                <label className="ad-field">
+                  <span>Title</span>
+                  <input
+                    value={title}
+                    onChange={(event) => setTitle(event.target.value)}
+                    maxLength={200}
+                    placeholder="A title for this letter"
+                    required
+                  />
+                </label>
+              )}
 
-          <label className="ad-field">
-            <span>{isSurprise ? "Your message" : "Your letter"}</span>
-            <textarea
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
-              rows={isSurprise ? 6 : 11}
-              maxLength={isSurprise ? 2000 : 20000}
-              placeholder={
-                isSurprise
-                  ? "Write something she will smile at…"
-                  : "My love…"
-              }
-              required
-            />
-          </label>
+              <label className="ad-field">
+                <span>{isSurprise ? "Your message" : "Your letter"}</span>
+                <textarea
+                  value={body}
+                  onChange={(event) => setBody(event.target.value)}
+                  rows={isSurprise ? 6 : 11}
+                  maxLength={isSurprise ? 2000 : 20000}
+                  placeholder={
+                    isSurprise
+                      ? "Write something she will smile at…"
+                      : "My love…"
+                  }
+                  required
+                />
+              </label>
 
-          <label className="ad-field">
-            <span>
-              Publish date and time{" "}
-              <em>(your local time; only needed when scheduling)</em>
-            </span>
-            <input
-              type="datetime-local"
-              value={when}
-              onChange={(event) => setWhen(event.target.value)}
-            />
-          </label>
+            </div>
 
-          <div className="cm-form-actions">
-            <button
-              type="submit"
-              className="ad-btn ad-btn-ghost"
-              disabled={saving}
-            >
-              <Save size={15} />
-              Save draft
-            </button>
+            <aside className="cm-composer-side">
+              <label className="ad-field">
+                <span>
+                  Publish date and time{" "}
+                  <em>(your local time; only needed when scheduling)</em>
+                </span>
+                <input
+                  type="datetime-local"
+                  value={when}
+                  onChange={(event) => setWhen(event.target.value)}
+                />
+              </label>
 
-            <button
-              type="button"
-              className="ad-btn"
-              disabled={saving}
-              onClick={() => void save("schedule")}
-            >
-              <CalendarClock size={15} />
-              Schedule
-            </button>
+              <div className="cm-form-actions">
+                <button
+                  type="submit"
+                  className="ad-btn ad-btn-ghost"
+                  disabled={saving}
+                >
+                  <Save size={15} />
+                  Save draft
+                </button>
 
-            {!isSurprise && (
-              <button
-                type="button"
-                className="ad-btn cm-publish"
-                disabled={saving}
-                onClick={() => void save("publish")}
-              >
-                <Send size={15} />
-                Publish now
-              </button>
-            )}
+                <button
+                  type="button"
+                  className="ad-btn"
+                  disabled={saving}
+                  onClick={() => void save("schedule")}
+                >
+                  <CalendarClock size={15} />
+                  Schedule
+                </button>
+
+                {!isSurprise && (
+                  <button
+                    type="button"
+                    className="ad-btn cm-publish"
+                    disabled={saving}
+                    onClick={() => void save("publish")}
+                  >
+                    <Send size={15} />
+                    Publish now
+                  </button>
+                )}
+              </div>
+
+
+              <p className="cm-helper">
+                {isSurprise
+                  ? "Surprises only appear in her space after their scheduled time."
+                  : "Drafts and future letters stay private until publication."}
+              </p>
+            </aside>
           </div>
-
-          <p className="cm-helper">
-            {isSurprise
-              ? "Surprises only appear in her space after their scheduled time."
-              : "Drafts and future letters stay private until publication."}
-          </p>
         </form>
       )}
 
@@ -541,6 +573,7 @@ export default function ContentManager({ kind }: { kind: Kind }) {
                 <p className="cm-preview">{item.body}</p>
 
                 <div className="cm-item-bottom">
+                  <div className="cm-meta">
                   <span className="cm-view-state">
                     {interactionAt(item) ? (
                       <>
@@ -559,6 +592,30 @@ export default function ContentManager({ kind }: { kind: Kind }) {
                       </>
                     )}
                   </span>
+
+                  {letter && (
+                    <div
+                      className={`cm-reaction-state ${
+                        !letter.has_reacted
+                          ? "cm-reaction-none"
+                          : letter.is_hearted
+                            ? "cm-reaction-hearted"
+                            : "cm-reaction-unhearted"
+                      }`}
+                      aria-label={`Her reaction: ${reactionLabel(letter)}`}
+                    >
+                      <Heart
+                        size={15}
+                        fill={
+                          letter.has_reacted && letter.is_hearted
+                            ? "currentColor"
+                            : "none"
+                        }
+                      />
+                      <span>{reactionLabel(letter)}</span>
+                    </div>
+                  )}
+                  </div>
 
                   <div className="cm-item-actions">
                     <button
@@ -602,28 +659,6 @@ export default function ContentManager({ kind }: { kind: Kind }) {
                   </div>
                 </div>
 
-                {letter && (
-                  <div
-                    className={`cm-reaction-state ${
-                      !letter.has_reacted
-                        ? "cm-reaction-none"
-                        : letter.is_hearted
-                          ? "cm-reaction-hearted"
-                          : "cm-reaction-unhearted"
-                    }`}
-                    aria-label={`Her reaction: ${reactionLabel(letter)}`}
-                  >
-                    <Heart
-                      size={15}
-                      fill={
-                        letter.has_reacted && letter.is_hearted
-                          ? "currentColor"
-                          : "none"
-                      }
-                    />
-                    <span>{reactionLabel(letter)}</span>
-                  </div>
-                )}
               </article>
             );
           })

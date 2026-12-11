@@ -4,6 +4,7 @@ import "./question-manager.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Check,
+  Clock,
   Edit3,
   Eye,
   FileText,
@@ -97,6 +98,21 @@ export default function QuestionManager() {
       return true;
     });
   }, [questions, filter]);
+
+  const awaitingCount = questions.filter(
+    (item) => item.status === "published" && !item.answer
+  ).length;
+  const answeredCount = questions.filter(
+    (item) => item.status === "published" && item.answer
+  ).length;
+  const draftCount = questions.filter((item) => item.status === "draft").length;
+
+  const filterCounts: Record<Filter, number> = {
+    All: questions.length,
+    Unanswered: awaitingCount,
+    Answered: answeredCount,
+    Drafts: draftCount,
+  };
 
   async function createQuestion(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -272,15 +288,6 @@ export default function QuestionManager() {
           <p>Ask something, then read what she answers.</p>
         </div>
 
-        <button
-          type="button"
-          className="ad-btn ad-btn-ghost aq-refresh"
-          onClick={() => void loadQuestions()}
-          disabled={loading || saving}
-        >
-          <RefreshCw size={15} aria-hidden />
-          Refresh
-        </button>
       </header>
 
       <div className="aq-summary">
@@ -289,26 +296,14 @@ export default function QuestionManager() {
           <strong>{questions.length}</strong>
         </div>
 
-        <div className="ad-card aq-stat">
+        <div className="ad-card aq-stat is-awaiting">
           <span>Awaiting answers</span>
-          <strong>
-            {
-              questions.filter(
-                (item) => item.status === "published" && !item.answer
-              ).length
-            }
-          </strong>
+          <strong>{awaitingCount}</strong>
         </div>
 
-        <div className="ad-card aq-stat">
+        <div className="ad-card aq-stat is-answered">
           <span>Answered</span>
-          <strong>
-            {
-              questions.filter(
-                (item) => item.status === "published" && item.answer
-              ).length
-            }
-          </strong>
+          <strong>{answeredCount}</strong>
         </div>
       </div>
 
@@ -331,6 +326,16 @@ export default function QuestionManager() {
               <h2>Your questions</h2>
               <p>Her answers will appear underneath each question.</p>
             </div>
+
+            <button
+              type="button"
+              className="ad-btn ad-btn-ghost aq-refresh"
+              onClick={() => void loadQuestions()}
+              disabled={loading || saving}
+            >
+              <RefreshCw size={15} aria-hidden />
+              Refresh
+            </button>
           </div>
 
           <div className="ad-tabs aq-tabs" role="tablist" aria-label="Question filters">
@@ -345,6 +350,7 @@ export default function QuestionManager() {
                   onClick={() => setFilter(name)}
                 >
                   {name}
+                  <span className="aq-tab-count">{filterCounts[name]}</span>
                 </button>
               )
             )}
@@ -367,119 +373,145 @@ export default function QuestionManager() {
             </div>
           ) : (
             <div className="aq-items">
-              {filteredQuestions.map((question) => (
-                <article className="aq-item" key={question.id}>
-                  <div className="aq-item-top">
-                    <span
-                      className={`aq-status ${
-                        question.status === "published"
-                          ? "aq-status-live"
-                          : "aq-status-draft"
-                      }`}
-                    >
-                      {question.status === "published"
-                        ? "Published"
-                        : "Draft"}
+              {filteredQuestions.map((question) => {
+                const kind =
+                  question.status === "draft"
+                    ? "draft"
+                    : question.answer
+                      ? "answered"
+                      : "awaiting";
+
+                return (
+                  <article
+                    className={`aq-item is-${kind}${
+                      editingId === question.id ? " is-editing" : ""
+                    }`}
+                    key={question.id}
+                  >
+                    <span className="aq-item-icon" aria-hidden>
+                      {kind === "answered" ? (
+                        <Check size={18} strokeWidth={2.2} />
+                      ) : kind === "awaiting" ? (
+                        <Clock size={18} strokeWidth={1.8} />
+                      ) : (
+                        <FileText size={18} strokeWidth={1.8} />
+                      )}
                     </span>
 
-                    <span className="aq-date">
-                      {formatDate(question.created_at)}
-                    </span>
-                  </div>
-
-                  {editingId === question.id ? (
-                    <div className="aq-edit">
-                      <textarea
-                        value={editingBody}
-                        onChange={(event) =>
-                          setEditingBody(event.target.value)
-                        }
-                        maxLength={1000}
-                        rows={4}
-                        aria-label="Edit question"
-                      />
-
-                      <div className="aq-item-actions">
-                        <button
-                          type="button"
-                          className="ad-btn"
-                          onClick={() => void saveEdit(question)}
-                          disabled={saving}
+                    <div className="aq-item-main">
+                      <div className="aq-item-top">
+                        <span
+                          className={`aq-status ${
+                            question.status === "published"
+                              ? "aq-status-live"
+                              : "aq-status-draft"
+                          }`}
                         >
-                          <Check size={15} aria-hidden />
-                          Save changes
-                        </button>
+                          {question.status === "published"
+                            ? "Published"
+                            : "Draft"}
+                        </span>
 
-                        <button
-                          type="button"
-                          className="ad-btn ad-btn-ghost"
-                          onClick={cancelEditing}
-                          disabled={saving}
-                        >
-                          <X size={15} aria-hidden />
-                          Cancel
-                        </button>
+                        <span className="aq-date">
+                          {formatDate(question.created_at)}
+                        </span>
                       </div>
-                    </div>
-                  ) : (
-                    <>
-                      <p className="aq-question-body">{question.body}</p>
 
-                      {question.answer ? (
-                        <div className="aq-answer">
-                          <div className="aq-answer-heading">
-                            <span>
+                      {editingId === question.id ? (
+                        <div className="aq-edit">
+                          <textarea
+                            value={editingBody}
+                            onChange={(event) =>
+                              setEditingBody(event.target.value)
+                            }
+                            maxLength={1000}
+                            rows={4}
+                            aria-label="Edit question"
+                          />
+
+                          <div className="aq-item-actions">
+                            <button
+                              type="button"
+                              className="ad-btn"
+                              onClick={() => void saveEdit(question)}
+                              disabled={saving}
+                            >
                               <Check size={15} aria-hidden />
-                              Her answer
-                            </span>
-                            <time>
-                              {formatDate(question.answer.created_at)}
-                            </time>
+                              Save changes
+                            </button>
+
+                            <button
+                              type="button"
+                              className="ad-btn ad-btn-ghost"
+                              onClick={cancelEditing}
+                              disabled={saving}
+                            >
+                              <X size={15} aria-hidden />
+                              Cancel
+                            </button>
                           </div>
-                          <p>{question.answer.body}</p>
                         </div>
                       ) : (
-                        <p className="aq-no-answer">
-                          {question.status === "published"
-                            ? "Waiting for her answer"
-                            : "This question is still a draft"}
-                        </p>
-                      )}
+                        <>
+                          <p className="aq-question-body">{question.body}</p>
 
-                      <div className="aq-item-actions">
-                        <button
-                          type="button"
-                          className="ad-btn ad-btn-ghost"
-                          onClick={() => startEditing(question)}
-                          disabled={saving}
-                        >
-                          <Edit3 size={15} aria-hidden />
-                          Edit
-                        </button>
-
-                        <button
-                          type="button"
-                          className="ad-btn ad-btn-ghost"
-                          onClick={() => void changeStatus(question)}
-                          disabled={saving}
-                        >
-                          {question.status === "published" ? (
-                            <>
-                              <Eye size={15} aria-hidden />
-                              Move to drafts
-                            </>
+                          {question.answer ? (
+                            <div className="aq-answer">
+                              <div className="aq-answer-heading">
+                                <span>
+                                  <Check size={15} aria-hidden />
+                                  Her answer
+                                </span>
+                                <time>
+                                  {formatDate(question.answer.created_at)}
+                                </time>
+                              </div>
+                              <p>{question.answer.body}</p>
+                            </div>
                           ) : (
-                            <>
-                              <Send size={15} aria-hidden />
-                              Publish
-                            </>
+                            <p className="aq-no-answer">
+                              {question.status === "published"
+                                ? "Waiting for her answer"
+                                : "This question is still a draft"}
+                            </p>
                           )}
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </article>
-              ))}
+
+                          <div className="aq-item-actions">
+                            <button
+                              type="button"
+                              className="ad-btn ad-btn-ghost"
+                              onClick={() => startEditing(question)}
+                              disabled={saving}
+                            >
+                              <Edit3 size={15} aria-hidden />
+                              Edit
+                            </button>
+
+                            <button
+                              type="button"
+                              className="ad-btn ad-btn-ghost"
+                              onClick={() => void changeStatus(question)}
+                              disabled={saving}
+                            >
+                              {question.status === "published" ? (
+                                <>
+                                  <Eye size={15} aria-hidden />
+                                  Move to drafts
+                                </>
+                              ) : (
+                                <>
+                                  <Send size={15} aria-hidden />
+                                  Publish
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
         </section>
@@ -508,18 +540,34 @@ export default function QuestionManager() {
             <small>{newQuestion.length}/1000 characters</small>
           </label>
 
-          <label className="ad-field aq-field">
-            <span>When should she see it?</span>
-            <select
-              value={newStatus}
-              onChange={(event) =>
-                setNewStatus(event.target.value as "draft" | "published")
-              }
+          <div className="ad-field aq-field">
+            <span id="aq-visibility-label">When should she see it?</span>
+            <div
+              className="aq-segment"
+              role="group"
+              aria-labelledby="aq-visibility-label"
             >
-              <option value="published">Publish now</option>
-              <option value="draft">Save as draft</option>
-            </select>
-          </label>
+              <button
+                type="button"
+                className={newStatus === "published" ? "is-active" : ""}
+                aria-pressed={newStatus === "published"}
+                onClick={() => setNewStatus("published")}
+              >
+                <Send size={15} aria-hidden />
+                Publish now
+              </button>
+
+              <button
+                type="button"
+                className={newStatus === "draft" ? "is-active" : ""}
+                aria-pressed={newStatus === "draft"}
+                onClick={() => setNewStatus("draft")}
+              >
+                <FileText size={15} aria-hidden />
+                Save as draft
+              </button>
+            </div>
+          </div>
 
           <button
             type="submit"

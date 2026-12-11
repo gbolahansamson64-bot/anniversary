@@ -1,4 +1,3 @@
-
 "use client";
 
 import "./bucket-list-manager.css";
@@ -89,6 +88,11 @@ export default function BucketListManager() {
       return true;
     });
   }, [items, filter]);
+
+  const completedCount = items.filter((item) => item.completed).length;
+  const pendingCount = items.length - completedCount;
+  const progress =
+    items.length === 0 ? 0 : Math.round((completedCount / items.length) * 100);
 
   async function createItem(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -308,15 +312,6 @@ export default function BucketListManager() {
           <p>Keep track of the things we want to experience together.</p>
         </div>
 
-        <button
-          type="button"
-          className="ad-btn ad-btn-ghost ab-refresh"
-          onClick={() => void loadItems()}
-          disabled={loading || saving}
-        >
-          <RefreshCw size={15} aria-hidden />
-          Refresh
-        </button>
       </header>
 
       <div className="ab-summary">
@@ -325,14 +320,14 @@ export default function BucketListManager() {
           <strong>{items.length}</strong>
         </div>
 
-        <div className="ad-card ab-stat">
+        <div className="ad-card ab-stat is-pending">
           <span>Pending</span>
-          <strong>{items.filter((item) => !item.completed).length}</strong>
+          <strong>{pendingCount}</strong>
         </div>
 
-        <div className="ad-card ab-stat">
+        <div className="ad-card ab-stat is-done">
           <span>Completed</span>
-          <strong>{items.filter((item) => item.completed).length}</strong>
+          <strong>{completedCount}</strong>
         </div>
       </div>
 
@@ -355,6 +350,35 @@ export default function BucketListManager() {
               <h2>Our activities</h2>
               <p>See what we have planned and what we have accomplished.</p>
             </div>
+
+            <button
+              type="button"
+              className="ad-btn ad-btn-ghost ab-refresh"
+              onClick={() => void loadItems()}
+              disabled={loading || saving}
+            >
+              <RefreshCw size={15} aria-hidden />
+              Refresh
+            </button>
+          </div>
+
+          <div
+            className="ab-progress"
+            role="progressbar"
+            aria-label="Bucket list progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress}
+          >
+            <div className="ab-progress-meta">
+              <span>
+                {completedCount} of {items.length} done
+              </span>
+              <strong>{progress}%</strong>
+            </div>
+            <div className="ab-progress-track">
+              <span style={{ width: `${progress}%` }} />
+            </div>
           </div>
 
           <div
@@ -376,8 +400,8 @@ export default function BucketListManager() {
                   {name === "All"
                     ? items.length
                     : name === "Pending"
-                      ? items.filter((item) => !item.completed).length
-                      : items.filter((item) => item.completed).length}
+                      ? pendingCount
+                      : completedCount}
                 </span>
               </button>
             ))}
@@ -401,169 +425,184 @@ export default function BucketListManager() {
           ) : (
             <div className="ab-items">
               {filteredItems.map((item) => (
-                <article className="ab-item" key={item.id}>
-                  <div className="ab-item-top">
-                    <span
-                      className={`ab-status ${
-                        item.completed
-                          ? "ab-status-completed"
-                          : "ab-status-pending"
-                      }`}
-                    >
-                      {item.completed ? (
-                        <>
-                          <Check size={13} aria-hidden />
-                          Completed
-                        </>
-                      ) : (
-                        <>
-                          <Clock size={13} aria-hidden />
-                          Pending
-                        </>
-                      )}
-                    </span>
+                <article
+                  className={`ab-item ${
+                    item.completed ? "is-done" : "is-open"
+                  }${editingId === item.id ? " is-editing" : ""}`}
+                  key={item.id}
+                >
+                  <span className="ab-item-icon" aria-hidden>
+                    {item.completed ? (
+                      <Check size={18} strokeWidth={2.2} />
+                    ) : (
+                      <Circle size={18} strokeWidth={1.8} />
+                    )}
+                  </span>
 
-                    <span className="ab-date">
-                      Added {formatDate(item.created_at)}
-                    </span>
-                  </div>
+                  <div className="ab-item-main">
+                    {editingId === item.id ? (
+                      <div className="ab-edit">
+                        <label className="ad-field ab-field">
+                          <span>Activity title</span>
+                          <input
+                            type="text"
+                            value={editingTitle}
+                            onChange={(event) =>
+                              setEditingTitle(event.target.value)
+                            }
+                            maxLength={200}
+                            aria-label="Edit activity title"
+                          />
+                        </label>
 
-                  {editingId === item.id ? (
-                    <div className="ab-edit">
-                      <label className="ad-field ab-field">
-                        <span>Activity title</span>
-                        <input
-                          type="text"
-                          value={editingTitle}
-                          onChange={(event) =>
-                            setEditingTitle(event.target.value)
-                          }
-                          maxLength={200}
-                          aria-label="Edit activity title"
-                        />
-                      </label>
+                        <label className="ad-field ab-field">
+                          <span>Notes</span>
+                          <textarea
+                            value={editingNote}
+                            onChange={(event) =>
+                              setEditingNote(event.target.value)
+                            }
+                            maxLength={1000}
+                            rows={3}
+                            aria-label="Edit activity notes"
+                          />
+                        </label>
 
-                      <label className="ad-field ab-field">
-                        <span>Notes</span>
-                        <textarea
-                          value={editingNote}
-                          onChange={(event) =>
-                            setEditingNote(event.target.value)
-                          }
-                          maxLength={1000}
-                          rows={3}
-                          aria-label="Edit activity notes"
-                        />
-                      </label>
+                        <div className="ab-item-actions">
+                          <button
+                            type="button"
+                            className="ad-btn"
+                            onClick={() => void saveEdit(item)}
+                            disabled={saving}
+                          >
+                            <Check size={15} aria-hidden />
+                            Save changes
+                          </button>
 
-                      <div className="ab-item-actions">
-                        <button
-                          type="button"
-                          className="ad-btn"
-                          onClick={() => void saveEdit(item)}
-                          disabled={saving}
-                        >
-                          <Check size={15} aria-hidden />
-                          Save changes
-                        </button>
-
-                        <button
-                          type="button"
-                          className="ad-btn ad-btn-ghost"
-                          onClick={cancelEditing}
-                          disabled={saving}
-                        >
-                          <X size={15} aria-hidden />
-                          Cancel
-                        </button>
+                          <button
+                            type="button"
+                            className="ad-btn ad-btn-ghost"
+                            onClick={cancelEditing}
+                            disabled={saving}
+                          >
+                            <X size={15} aria-hidden />
+                            Cancel
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    <>
-                      <h3
-                        className={`ab-item-title ${
-                          item.completed ? "is-completed" : ""
-                        }`}
-                      >
-                        {item.title}
-                      </h3>
+                    ) : (
+                      <>
+                        <div className="ab-item-head">
+                          <h3
+                            className={`ab-item-title ${
+                              item.completed ? "is-completed" : ""
+                            }`}
+                          >
+                            {item.title}
+                          </h3>
 
-                      {item.note && (
-                        <p className="ab-item-note">{item.note}</p>
-                      )}
+                          <span
+                            className={`ab-status ${
+                              item.completed
+                                ? "ab-status-completed"
+                                : "ab-status-pending"
+                            }`}
+                          >
+                            {item.completed ? (
+                              <>
+                                <Check size={13} aria-hidden />
+                                Completed
+                              </>
+                            ) : (
+                              <>
+                                <Clock size={13} aria-hidden />
+                                Pending
+                              </>
+                            )}
+                          </span>
+                        </div>
 
-                      {item.completed ? (
-                        <div className="ab-completion">
-                          <span className="ab-completion-icon">
-                            <Heart size={15} aria-hidden />
+                        {item.note && (
+                          <p className="ab-item-note">{item.note}</p>
+                        )}
+
+                        {item.completed ? (
+                          <div className="ab-completion">
+                            <span className="ab-completion-icon">
+                              <Heart size={15} aria-hidden />
+                            </span>
+
+                            <div>
+                              <strong>
+                                {item.completed_by === "her"
+                                  ? "She completed this activity"
+                                  : item.completed_by === "admin"
+                                    ? "You completed this activity"
+                                    : "Completed"}
+                              </strong>
+
+                              {item.completed_at && (
+                                <time>{formatDate(item.completed_at)}</time>
+                              )}
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="ab-pending-note">
+                            <Circle size={13} aria-hidden />
+                            Waiting to be experienced together
+                          </p>
+                        )}
+
+                        <div className="ab-item-footer">
+                          <span className="ab-date">
+                            Added {formatDate(item.created_at)}
                           </span>
 
-                          <div>
-                            <strong>
-                              {item.completed_by === "her"
-                                ? "She completed this activity"
-                                : item.completed_by === "admin"
-                                  ? "You completed this activity"
-                                  : "Completed"}
-                            </strong>
+                          <div className="ab-item-actions">
+                            <button
+                              type="button"
+                              className="ad-btn ad-btn-ghost"
+                              onClick={() => startEditing(item)}
+                              disabled={saving}
+                            >
+                              <Edit3 size={15} aria-hidden />
+                              Edit
+                            </button>
 
-                            {item.completed_at && (
-                              <time>
-                                {formatDate(item.completed_at)}
-                              </time>
-                            )}
+                            <button
+                              type="button"
+                              className="ad-btn ad-btn-ghost"
+                              onClick={() => void toggleCompletion(item)}
+                              disabled={saving}
+                            >
+                              {item.completed ? (
+                                <>
+                                  <Clock size={15} aria-hidden />
+                                  Mark pending
+                                </>
+                              ) : (
+                                <>
+                                  <Check size={15} aria-hidden />
+                                  Mark completed
+                                </>
+                              )}
+                            </button>
+
+                            <button
+                              type="button"
+                              className="ad-btn ad-btn-ghost ab-delete"
+                              onClick={() => void deleteItem(item)}
+                              disabled={saving}
+                              aria-label={`Delete ${item.title}`}
+                            >
+                              <Trash2 size={15} aria-hidden />
+                              Delete
+                            </button>
                           </div>
                         </div>
-                      ) : (
-                        <p className="ab-pending-note">
-                          <Circle size={13} aria-hidden />
-                          Waiting to be experienced together
-                        </p>
-                      )}
-
-                      <div className="ab-item-actions">
-                        <button
-                          type="button"
-                          className="ad-btn ad-btn-ghost"
-                          onClick={() => startEditing(item)}
-                          disabled={saving}
-                        >
-                          <Edit3 size={15} aria-hidden />
-                          Edit
-                        </button>
-
-                        <button
-                          type="button"
-                          className="ad-btn ad-btn-ghost"
-                          onClick={() => void toggleCompletion(item)}
-                          disabled={saving}
-                        >
-                          {item.completed ? (
-                            <>
-                              <Clock size={15} aria-hidden />
-                              Mark pending
-                            </>
-                          ) : (
-                            <>
-                              <Check size={15} aria-hidden />
-                              Mark completed
-                            </>
-                          )}
-                        </button>
-
-                        <button
-                          type="button"
-                          className="ad-btn ad-btn-ghost ab-delete"
-                          onClick={() => void deleteItem(item)}
-                          disabled={saving}
-                          aria-label={`Delete ${item.title}`}
-                        >
-                          <Trash2 size={15} aria-hidden />
-                          Delete
-                        </button>
-                      </div>
-                    </>
-                  )}
+                      </>
+                    )}
+                  </div>
                 </article>
               ))}
             </div>

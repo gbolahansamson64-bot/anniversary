@@ -92,7 +92,7 @@ export const memories: readonly Memory[] = [
   { id: 66, type: "video", src: "https://res.cloudinary.com/xy9gqdsv/video/upload/v1796915784/WhatsApp_Video_2026-12-10_at_4.13.40_PM_1.mp4", caption: "celebration day❤️", date: "" },
   { id: 67, type: "video", src: "https://res.cloudinary.com/xy9gqdsv/video/upload/v1796915866/WhatsApp_Video_2026-12-10_at_4.13.41_PM.mp4", caption: "graduation ❤️", date: "" },
   { id: 68, type: "image", src: "https://res.cloudinary.com/xy9gqdsv/image/upload/v1796915893/d99d84a6-4334-4101-aa3a-a945df7ce216.jpg", caption: "❤️", date: "" },
-  { id: 69, type: "video", src: "https://res.cloudinary.com/xy9gqdsv/video/upload/v1796915904/WhatsApp_Video_2026-12-10_at_4.13.41_PM_1.mp4", caption: "My favourive Asher 😂❤️❤️❤️", date: "" },
+  { id: 69, type: "video", src: "https://res.cloudinary.com/xy9gqdsv/video/upload/v1796915904/WhatsApp_Video_2026-12-10_at_4.13.41_PM_1.mp4", caption: "My favourive Archer 😂❤️❤️❤️", date: "" },
   { id: 70, type: "video", src: "https://res.cloudinary.com/xy9gqdsv/video/upload/v1796916045/WhatsApp_Video_2026-12-10_at_4.13.42_PM.mp4", caption: "❤️❤️❤️", date: "" },
   { id: 71, type: "video", src: "https://res.cloudinary.com/xy9gqdsv/video/upload/v1796915125/WhatsApp_Video_2026-12-10_at_2.10.34_PM.mp4", caption: "❤️❤️❤️", date: "" },
   { id: 72, type: "image", src: "https://res.cloudinary.com/xy9gqdsv/image/upload/v1796915539/6bed0918-0bf6-4e75-b3f7-e503f02fd3ff.jpg", caption: "❤️🔥", date: "" },
